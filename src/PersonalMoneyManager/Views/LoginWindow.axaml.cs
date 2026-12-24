@@ -2,6 +2,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Services;
 
 namespace PersonalMoneyManager.Views;
@@ -24,7 +25,7 @@ public partial class LoginWindow : Window
     {
         _showPassword = !_showPassword;
         TxtPassword.PasswordChar = _showPassword ? '\0' : '•';
-        BtnTogglePw.Content = _showPassword ? "Hide" : "Show";
+        LblTogglePw.Text = _showPassword ? "Hide" : "Show";
     }
 
     private void BtnSignIn_Click(object? sender, RoutedEventArgs e) => TrySignIn();
@@ -84,4 +85,31 @@ public partial class LoginWindow : Window
     }
 
     private void BtnOnboarding_Click(object? sender, RoutedEventArgs e) => OpenOnboarding?.Invoke();
+
+    private async void BtnSupport_Click(object? sender, RoutedEventArgs e)
+    {
+        var dlg = new Window
+        {
+            Title = "Workspace Support",
+            Width = 420,
+            Height = 190,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Avalonia.Thickness(24),
+                Spacing = 10,
+                Children =
+                {
+                    new TextBlock { Text = "Local Vault Support", FontSize = 16, FontWeight = Avalonia.Media.FontWeight.Bold },
+                    new TextBlock
+                    {
+                        Text = $"Your BizFlow workspace runs locally on SQLite.\nDatabase path:\n{AppDbContext.DatabasePath}",
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                        FontSize = 12
+                    }
+                }
+            }
+        };
+        await dlg.ShowDialog(this);
+    }
 }

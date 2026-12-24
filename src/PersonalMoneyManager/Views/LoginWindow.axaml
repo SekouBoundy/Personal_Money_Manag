@@ -3,75 +3,131 @@
         x:Class="PersonalMoneyManager.Views.LoginWindow"
         Title="BizFlow Money Manager — Sign In"
         Width="1280" Height="820"
-        MinWidth="860" MinHeight="600"
+        MinWidth="880" MinHeight="640"
         WindowStartupLocation="CenterScreen">
-  <Grid ColumnDefinitions="1.05*,1.15*">
-    <!-- Left Brand & Value Panel -->
-    <Border Grid.Column="0" Padding="48">
+  <Grid ColumnDefinitions="1*,1.05*">
+    <!-- Left Dark Brand & Value Panel -->
+    <Border Grid.Column="0" Padding="48,40">
       <Border.Background>
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#4F46E5" Offset="0"/>
-          <GradientStop Color="#3730A3" Offset="0.6"/>
-          <GradientStop Color="#1E1B4B" Offset="1"/>
+          <GradientStop Color="#0B1120" Offset="0"/>
+          <GradientStop Color="#11192C" Offset="0.55"/>
+          <GradientStop Color="#0E1525" Offset="1"/>
         </LinearGradientBrush>
       </Border.Background>
 
       <DockPanel LastChildFill="True">
         <!-- Top Brand -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12">
-          <Border Width="42" Height="42" CornerRadius="10" Background="#28FFFFFF">
-            <TextBlock Text="🏢" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          <Border Width="38" Height="38" CornerRadius="10">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#22D3EE" Offset="0"/>
+                <GradientStop Color="#3B82F6" Offset="0.5"/>
+                <GradientStop Color="#6366F1" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <Path Data="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                  Stroke="White" StrokeThickness="1.8"
+                  Width="20" Height="20" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <StackPanel VerticalAlignment="Center" Spacing="1">
-            <TextBlock Text="BizFlow" FontSize="18" FontWeight="Bold" Foreground="White"/>
-            <TextBlock Text="Business Money Manager" FontSize="12" Foreground="#C7D2FE"/>
+            <TextBlock Text="BizFlow" FontSize="17" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="Business Money Manager" FontSize="11" Foreground="#94A3B8"/>
           </StackPanel>
         </StackPanel>
 
         <!-- Bottom Status Pill -->
         <Border DockPanel.Dock="Bottom"
-                Background="#1FFFFFFF"
+                Background="#1410B981"
+                BorderBrush="#3310B981"
+                BorderThickness="1"
                 CornerRadius="16"
                 Padding="14,7"
                 HorizontalAlignment="Left">
-          <TextBlock Text="● SQLite / EF Core • Local Vault Connected" FontSize="12" FontWeight="SemiBold" Foreground="#A7F3D0"/>
+          <TextBlock Text="● SQLite / EF Core • Local Vault Connected" FontSize="11.5" FontWeight="SemiBold" Foreground="#34D399"/>
         </Border>
 
         <!-- Center Hero & Feature Cards -->
-        <StackPanel VerticalAlignment="Center" Spacing="24" MaxWidth="460">
+        <StackPanel VerticalAlignment="Center" Spacing="20" MaxWidth="460">
+          <!-- Version Pill -->
+          <Border Background="#14FFFFFF"
+                  BorderBrush="#24FFFFFF"
+                  BorderThickness="1"
+                  CornerRadius="14"
+                  Padding="12,5"
+                  HorizontalAlignment="Left">
+            <TextBlock Text="● DESKTOP WORKSPACE v2.4" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8" Foreground="#CBD5E1"/>
+          </Border>
+
           <StackPanel Spacing="10">
             <TextBlock Text="Adaptive financial control for growing businesses."
-                       FontSize="30"
+                       FontFamily="Georgia, Times New Roman, serif"
+                       FontSize="33"
                        FontWeight="Bold"
                        Foreground="White"
                        TextWrapping="Wrap"
-                       LineHeight="38"/>
+                       LineHeight="40"/>
             <TextBlock Text="Manage cashflow, client invoices, vendor bills, VAT reserves, and AI-powered insights from one unified desktop workspace."
-                       FontSize="14"
-                       Foreground="#E0E7FF"
+                       FontSize="13.5"
+                       Foreground="#94A3B8"
                        TextWrapping="Wrap"
-                       LineHeight="22"/>
+                       LineHeight="21"/>
           </StackPanel>
 
-          <StackPanel Spacing="12">
-            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
-              <StackPanel Spacing="3">
-                <TextBlock Text="Adaptive Workspace Presets" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
-                <TextBlock Text="Tailors modules &amp; KPIs for Agency, Retail, Freelance, or Custom businesses." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+          <StackPanel Spacing="10" Margin="0,4,0,0">
+            <!-- Card 1 -->
+            <Border Background="#10FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="12" Padding="14">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <Border Width="38" Height="38" CornerRadius="9" Background="#16FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                  <Path Data="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                        Stroke="#94A3B8" StrokeThickness="1.6" Width="18" Height="18" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Spacing="3" Width="350">
+                  <Border Background="#1EFFFFFF" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                    <TextBlock Text="PRESETS" FontSize="9" FontWeight="Bold" LetterSpacing="0.6" Foreground="#CBD5E1"/>
+                  </Border>
+                  <TextBlock Text="Adaptive Workspace Presets" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                  <TextBlock Text="Tailors modules &amp; KPIs for Agency, Retail, Freelance, or Custom businesses." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                </StackPanel>
               </StackPanel>
             </Border>
 
-            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
-              <StackPanel Spacing="3">
-                <TextBlock Text="AI Financial Advisor" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
-                <TextBlock Text="Ask questions and get instant recommendations grounded in your live database." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+            <!-- Card 2 -->
+            <Border Background="#10FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="12" Padding="14">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <Border Width="38" Height="38" CornerRadius="9" Background="#16FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                  <Path Data="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"
+                        Stroke="#94A3B8" StrokeThickness="1.6" Width="18" Height="18" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Spacing="3" Width="350">
+                  <Border Background="#1EFFFFFF" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                    <TextBlock Text="AI INSIGHTS" FontSize="9" FontWeight="Bold" LetterSpacing="0.6" Foreground="#CBD5E1"/>
+                  </Border>
+                  <TextBlock Text="AI Financial Advisor" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                  <TextBlock Text="Ask questions and get instant recommendations grounded in your live database." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                </StackPanel>
               </StackPanel>
             </Border>
 
-            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
-              <StackPanel Spacing="3">
-                <TextBlock Text="Invoices, Tax &amp; P&amp;L Export" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
-                <TextBlock Text="Track A/R &amp; A/P due dates, VAT reserves, and export formatted Excel reports." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+            <!-- Card 3 -->
+            <Border Background="#10FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="12" Padding="14">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <Border Width="38" Height="38" CornerRadius="9" Background="#16FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                  <Path Data="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8"
+                        Stroke="#94A3B8" StrokeThickness="1.6" Width="18" Height="18" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Spacing="3" Width="350">
+                  <Border Background="#1EFFFFFF" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                    <TextBlock Text="REPORTS" FontSize="9" FontWeight="Bold" LetterSpacing="0.6" Foreground="#CBD5E1"/>
+                  </Border>
+                  <TextBlock Text="Invoices, Tax &amp; P&amp;L Export" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                  <TextBlock Text="Track A/R &amp; A/P due dates, VAT reserves, and export formatted Excel reports." FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                </StackPanel>
               </StackPanel>
             </Border>
           </StackPanel>
@@ -80,80 +136,134 @@
     </Border>
 
     <!-- Right Sign-In Panel -->
-    <Grid Grid.Column="1" Background="{DynamicResource AppBgBrush}" Margin="32">
-      <Border Classes="card"
-              Width="430"
-              Padding="36"
-              CornerRadius="16"
+    <Grid Grid.Column="1" Background="#F8FAFC">
+      <Border Background="White"
+              BorderBrush="#E2E8F0"
+              BorderThickness="1"
+              Width="420"
+              Padding="34"
+              CornerRadius="18"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
-              BoxShadow="0 10 30 0 #140F172A">
-        <StackPanel Spacing="16">
-          <StackPanel Spacing="4">
-            <TextBlock Text="Welcome back" FontSize="24" FontWeight="Bold"/>
-            <TextBlock Text="Sign in to access your company workspace" Classes="muted" FontSize="13"/>
+              BoxShadow="0 12 36 0 #120F172A">
+        <StackPanel Spacing="15">
+          <!-- Small Top Icon -->
+          <Border Width="38" Height="38" CornerRadius="9" Background="#F1F5F9" HorizontalAlignment="Left">
+            <Path Data="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                  Stroke="#334155" StrokeThickness="1.8"
+                  Width="18" Height="18" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+
+          <StackPanel Spacing="3">
+            <TextBlock Text="Welcome back" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
+            <TextBlock Text="Sign in to access your company workspace" FontSize="12.5" Foreground="#64748B"/>
           </StackPanel>
 
+          <!-- Work Email -->
           <StackPanel Spacing="6">
-            <TextBlock Text="WORK EMAIL" Classes="kpiLabel"/>
-            <TextBox x:Name="TxtEmail"
-                     Padding="12,10"
-                     CornerRadius="8"
-                     Watermark="founder@company.com"
-                     KeyDown="TxtInput_KeyDown"/>
+            <TextBlock Text="WORK EMAIL" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="0.5" Foreground="#475569"/>
+            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="10,2">
+              <Grid ColumnDefinitions="Auto,*">
+                <Path Grid.Column="0"
+                      Data="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6"
+                      Stroke="#94A3B8" StrokeThickness="1.6"
+                      Width="16" Height="16" Stretch="Uniform"
+                      VerticalAlignment="Center" Margin="2,0,8,0"/>
+                <TextBox x:Name="TxtEmail"
+                         Grid.Column="1"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="#0F172A"
+                         Padding="4,8"
+                         Watermark="founder@company.com"
+                         KeyDown="TxtInput_KeyDown"/>
+              </Grid>
+            </Border>
           </StackPanel>
 
+          <!-- Password with inline Show/Hide -->
           <StackPanel Spacing="6">
-            <TextBlock Text="PASSWORD" Classes="kpiLabel"/>
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBox x:Name="TxtPassword"
-                       Grid.Column="0"
-                       PasswordChar="•"
-                       Padding="12,10"
-                       CornerRadius="8"
-                       Watermark="Enter your password"
-                       Margin="0,0,8,0"
-                       KeyDown="TxtInput_KeyDown"/>
-              <Button x:Name="BtnTogglePw"
-                      Grid.Column="1"
-                      Content="Show"
-                      Classes="secondary"
-                      Padding="12,10"
-                      Click="BtnTogglePw_Click"/>
-            </Grid>
+            <TextBlock Text="PASSWORD" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="0.5" Foreground="#475569"/>
+            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="10,2">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="TxtPassword"
+                         Grid.Column="0"
+                         PasswordChar="•"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="#0F172A"
+                         Padding="4,8"
+                         Watermark="Enter your password"
+                         KeyDown="TxtInput_KeyDown"/>
+                <Button x:Name="BtnTogglePw"
+                        Grid.Column="1"
+                        Background="Transparent"
+                        Foreground="#64748B"
+                        Padding="8,4"
+                        VerticalAlignment="Center"
+                        Click="BtnTogglePw_Click">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Path Data="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                          Stroke="#64748B" StrokeThickness="1.6" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LblTogglePw" Text="Show" FontSize="12" Foreground="#475569" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
           </StackPanel>
 
           <Border x:Name="ErrorBanner"
-                  Background="{DynamicResource ExpenseSoftBrush}"
-                  BorderBrush="{DynamicResource ExpenseBrush}"
+                  Background="#FFF1F2"
+                  BorderBrush="#E11D48"
                   BorderThickness="1"
                   CornerRadius="8"
                   Padding="12,9"
                   IsVisible="False">
-            <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
+            <TextBlock x:Name="LblError" Foreground="#E11D48" FontSize="12" TextWrapping="Wrap"/>
           </Border>
 
           <Button x:Name="BtnSignIn"
                   Content="Sign In to Workspace →"
-                  Classes="primary"
+                  Background="#2563EB"
+                  Foreground="White"
+                  FontWeight="SemiBold"
+                  CornerRadius="8"
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center"
                   Padding="0,12"
-                  FontSize="14"
+                  FontSize="13.5"
                   Click="BtnSignIn_Click"/>
 
-          <Grid ColumnDefinitions="*,Auto,*" Margin="0,4">
-            <Border Grid.Column="0" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="1" Text="NEW WORKSPACE" Classes="kpiLabel" Margin="12,0"/>
-            <Border Grid.Column="2" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center"/>
+          <Grid ColumnDefinitions="*,Auto,*" Margin="0,2">
+            <Border Grid.Column="0" Height="1" Background="#E2E8F0" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="NEW WORKSPACE" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.5" Foreground="#94A3B8" Margin="12,0"/>
+            <Border Grid.Column="2" Height="1" Background="#E2E8F0" VerticalAlignment="Center"/>
           </Grid>
 
-          <Button Content="Create Company &amp; Run Setup Wizard"
-                  Classes="secondary"
+          <Button Content="⊕  Create Company &amp; Run Setup Wizard"
+                  Background="White"
+                  BorderBrush="#CBD5E1"
+                  BorderThickness="1"
+                  Foreground="#0F172A"
+                  FontWeight="Medium"
+                  CornerRadius="8"
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center"
                   Padding="0,11"
+                  FontSize="12.5"
                   Click="BtnOnboarding_Click"/>
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4" Margin="0,4,0,0">
+            <TextBlock Text="Having trouble signing in?" FontSize="11.5" Foreground="#64748B" VerticalAlignment="Center"/>
+            <Button Content="Contact support"
+                    Background="Transparent"
+                    Foreground="#2563EB"
+                    FontSize="11.5"
+                    FontWeight="Medium"
+                    Padding="2,0"
+                    Click="BtnSupport_Click"/>
+          </StackPanel>
         </StackPanel>
       </Border>
     </Grid>
