@@ -3,9 +3,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Microsoft.EntityFrameworkCore;
 using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Models;
+using PersonalMoneyManager.Services;
 
 namespace PersonalMoneyManager.Views;
 
@@ -19,14 +21,26 @@ public partial class CategoriesView : UserControl, IAsyncLoadable
     {
         await using var db = AppDbContext.Create();
         _rows = await db.Categories.OrderBy(c => c.Type).ThenBy(c => c.Name).ToListAsync();
-        GridCategories.ItemsSource = _rows.Select(c => new
+        var fallback = AppServices.Theme.Palette.Accent;
+
+        var expenses = _rows.Where(c => c.Type == "Expense").Select(c => new
         {
             c.Id,
             c.Name,
-            c.Type,
-            Color = c.ColorHex,
-            Default = c.IsDefault ? "Yes" : "No"
+            ColorBrush = new SolidColorBrush(Color.TryParse(c.ColorHex, out var col) ? col : fallback)
         }).ToList();
+
+        var incomes = _rows.Where(c => c.Type == "Income").Select(c => new
+        {
+            c.Id,
+            c.Name,
+            ColorBrush = new SolidColorBrush(Color.TryParse(c.ColorHex, out var col) ? col : fallback)
+        }).ToList();
+
+        ExpenseList.ItemsSource = expenses;
+        IncomeList.ItemsSource = incomes;
+        LblExpenseCount.Text = $"{expenses.Count} ACTIVE";
+        LblIncomeCount.Text = $"{incomes.Count} ACTIVE";
     }
 
     private async void BtnAdd_Click(object? sender, RoutedEventArgs e)
@@ -47,13 +61,12 @@ public partial class CategoriesView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
-    private async void BtnDelete_Click(object? sender, RoutedEventArgs e)
+    private async void BtnDeleteItem_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridCategories.SelectedIndex;
-        if (idx < 0 || idx >= _rows.Count) return;
+        if (sender is not Button { Tag: int id }) return;
 
         await using var db = AppDbContext.Create();
-        var entity = await db.Categories.FindAsync(_rows[idx].Id);
+        var entity = await db.Categories.FindAsync(id);
         if (entity is not null)
         {
             db.Categories.Remove(entity);

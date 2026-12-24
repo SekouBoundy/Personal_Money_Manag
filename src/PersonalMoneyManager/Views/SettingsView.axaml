@@ -1,37 +1,59 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PersonalMoneyManager.Views.SettingsView">
-  <StackPanel Spacing="16">
-    <TextBlock Text="Settings" Classes="title"/>
-
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="Appearance" Classes="section"/>
-        <TextBlock Text="Toggle between Dark and Light themes." Classes="muted"/>
-        <Button Content="Toggle Dark / Light Theme" Classes="primary" HorizontalAlignment="Left" Click="BtnToggleTheme_Click"/>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Settings" Classes="title"/>
+        <TextBlock Text="Configure theme, local security PIN &amp; SQLite storage" Classes="subtitle"/>
       </StackPanel>
-    </Border>
 
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="Local Lock Screen (PIN / Password)" Classes="section"/>
-        <TextBlock x:Name="LblLockState" Text="Status: Lock screen is DISABLED" Classes="muted"/>
-        <WrapPanel Orientation="Horizontal">
-          <TextBox x:Name="TxtPin" Width="200" PasswordChar="•" Watermark="New PIN / Password (min 4)"/>
-          <TextBox x:Name="TxtConfirm" Width="200" PasswordChar="•" Watermark="Confirm PIN / Password"/>
-          <Button Content="Save Lock" Classes="primary" Click="BtnSavePin_Click"/>
-          <Button x:Name="BtnDisableLock" Content="Disable Lock" Classes="danger" Click="BtnDisableLock_Click"/>
-        </WrapPanel>
-      </StackPanel>
-    </Border>
+      <!-- Appearance & Theme -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Appearance &amp; Theme" Classes="section"/>
+          <Grid ColumnDefinitions="*,*">
+            <Button x:Name="BtnLightCard" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" Margin="0,0,12,0" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Click="BtnSelectLight_Click">
+              <StackPanel Spacing="3">
+                <TextBlock x:Name="LblLightTitle" Text="Light Mode" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="Clean Slate &amp; Indigo daytime palette" Classes="muted"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="BtnDarkCard" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Click="BtnSelectDark_Click">
+              <StackPanel Spacing="3">
+                <TextBlock x:Name="LblDarkTitle" Text="Dark Mode" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="Deep Slate low-glare night palette" Classes="muted"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
 
-    <Border Classes="card">
-      <StackPanel Spacing="8">
-        <TextBlock Text="Local SQLite Database" Classes="section"/>
-        <TextBox x:Name="TxtDbPath" IsReadOnly="True"/>
-      </StackPanel>
-    </Border>
+      <!-- Local Security -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Local Security (Lock Screen)" Classes="section"/>
+            <TextBlock x:Name="LblLockState" Text="Protect your financial data with a salted PBKDF2-SHA256 PIN or password." Classes="muted"/>
+          </StackPanel>
+          <WrapPanel Orientation="Horizontal">
+            <TextBox x:Name="TxtPin" Width="240" PasswordChar="•" Watermark="Enter 4+ digits or password..."/>
+            <TextBox x:Name="TxtConfirm" Width="220" PasswordChar="•" Watermark="Confirm PIN / Password"/>
+            <Button Content="Enable / Update PIN" Classes="primary" Click="BtnSavePin_Click"/>
+            <Button x:Name="BtnDisableLock" Content="Disable Lock" Classes="danger" Click="BtnDisableLock_Click"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
 
-    <TextBlock x:Name="LblStatus" Classes="status"/>
-  </StackPanel>
+      <!-- Local SQLite Database -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Local SQLite Database" Classes="section"/>
+          <TextBox x:Name="TxtDbPath" IsReadOnly="True"/>
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="LblStatus" Classes="status"/>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

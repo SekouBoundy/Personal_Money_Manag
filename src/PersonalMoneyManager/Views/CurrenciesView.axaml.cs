@@ -17,13 +17,17 @@ public partial class CurrenciesView : UserControl, IAsyncLoadable
     public async Task LoadDataAsync()
     {
         _rows = await AppServices.Currency.GetAllAsync();
+        var tryRow = _rows.FirstOrDefault(c => c.Code == "TRY");
+        if (tryRow is not null && tryRow.RateToBase > 0)
+            LblSecondaryRate.Text = $"Manual Rate: 1 USD = {1m / tryRow.RateToBase:N2} TRY";
+
         GridCurrencies.ItemsSource = _rows.Select(c => new
         {
-            c.Code,
-            c.Name,
-            c.Symbol,
-            RateToUSD = c.RateToBase.ToString("0.######"),
-            Base = c.IsBase ? "Default" : ""
+            CODE = c.Code,
+            CURRENCY_NAME = c.Name,
+            SYMBOL = c.Symbol,
+            RATE_TO_BASE = c.RateToBase.ToString("0.######"),
+            BASE = c.IsBase ? "Default" : ""
         }).ToList();
     }
 

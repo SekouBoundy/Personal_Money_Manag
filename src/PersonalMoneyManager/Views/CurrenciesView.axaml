@@ -2,15 +2,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PersonalMoneyManager.Views.CurrenciesView">
   <DockPanel LastChildFill="True">
-    <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,14">
-      <TextBlock Text="Currencies &amp; Exchange Rates" Classes="title"/>
+    <StackPanel DockPanel.Dock="Top" Spacing="16" Margin="0,0,0,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Currencies &amp; Exchange Rates" Classes="title"/>
+        <TextBlock Text="Manage base currency and offline manual exchange rates" Classes="subtitle"/>
+      </StackPanel>
+
+      <!-- Top 2 Currency Summary Cards -->
+      <Grid ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="card" Margin="0,0,14,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="BASE REPORTING CURRENCY" Classes="kpiLabel"/>
+            <TextBlock Text="USD ($) — US Dollar" FontSize="20" FontWeight="Bold"/>
+            <TextBlock Text="All dashboard totals &amp; charts normalize to USD" Classes="muted"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="SECONDARY BUILT-IN CURRENCY" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblSecondaryTitle" Text="TRY (₺) — Turkish Lira" FontSize="20" FontWeight="Bold"/>
+            <TextBlock x:Name="LblSecondaryRate" Text="Manual Rate: 1 USD" FontSize="12" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Add / Edit Form -->
       <Border Classes="card">
         <StackPanel Spacing="10">
-          <TextBlock Text="Add or Update Currency (Rate relative to USD)" Classes="section"/>
+          <TextBlock Text="Add or Update Currency" Classes="section"/>
           <WrapPanel Orientation="Horizontal">
-            <TextBox x:Name="TxtCode" Width="90" Watermark="Code (EUR)"/>
+            <TextBox x:Name="TxtCode" Width="95" Watermark="Code (EUR)"/>
             <TextBox x:Name="TxtName" Width="170" Watermark="Name (Euro)"/>
-            <TextBox x:Name="TxtSymbol" Width="80" Watermark="Symbol (€)"/>
+            <TextBox x:Name="TxtSymbol" Width="85" Watermark="Symbol (€)"/>
             <TextBox x:Name="TxtRate" Width="130" Watermark="Rate to USD"/>
             <Button Content="Save Currency" Classes="primary" Click="BtnSave_Click"/>
             <Button Content="Edit Selected" Classes="secondary" Click="BtnEdit_Click"/>
@@ -22,7 +45,10 @@
     </StackPanel>
 
     <Border Classes="card">
-      <DataGrid x:Name="GridCurrencies" AutoGenerateColumns="True"/>
+      <DockPanel LastChildFill="True">
+        <TextBlock Text="Configured Exchange Rates" Classes="section" DockPanel.Dock="Top" Margin="0,0,0,10"/>
+        <DataGrid x:Name="GridCurrencies" AutoGenerateColumns="True"/>
+      </DockPanel>
     </Border>
   </DockPanel>
 </UserControl>

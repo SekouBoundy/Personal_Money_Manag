@@ -1,37 +1,82 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PersonalMoneyManager.Views.ImportExportView">
-  <StackPanel Spacing="16">
-    <TextBlock Text="Import &amp; Export (CSV / Excel)" Classes="title"/>
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="2">
+      <TextBlock Text="Import &amp; Export Data" Classes="title"/>
+      <TextBlock Text="Portable CSV &amp; Excel (.xlsx) spreadsheets powered by ClosedXML" Classes="subtitle"/>
+    </StackPanel>
 
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="Export Transactions" Classes="section"/>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBox x:Name="TxtExportFolder" Width="460" Watermark="Export folder path"/>
-          <Button Content="Browse Folder..." Classes="secondary" Click="BtnBrowseFolder_Click"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <Button Content="Export CSV" Classes="primary" Click="BtnExportCsv_Click"/>
-          <Button Content="Export Excel (.xlsx)" Classes="primary" Click="BtnExportExcel_Click"/>
-        </StackPanel>
-      </StackPanel>
-    </Border>
+    <Grid ColumnDefinitions="*,*">
+      <!-- Left: Import Transactions -->
+      <Border Grid.Column="0" Classes="card" Margin="0,0,16,0">
+        <StackPanel Spacing="14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Import Transactions" Classes="section"/>
+            <TextBlock Text="Load .csv or .xlsx files into your local SQLite ledger" Classes="muted"/>
+          </StackPanel>
 
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="Import Transactions" Classes="section"/>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBox x:Name="TxtImportFile" Width="460" Watermark="Select .csv or .xlsx file"/>
-          <Button Content="Browse File..." Classes="secondary" Click="BtnBrowseFile_Click"/>
+          <Border Background="{DynamicResource InputBgBrush}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="24">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <TextBlock Text="↑" FontSize="22" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+              <TextBlock Text="Choose CSV or Excel (.xlsx) File" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text="Supports Date, Type, Category, Account, Amount, Currency &amp; Notes" Classes="muted" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="TxtImportFile" Width="320" Watermark="Selected file path..."/>
+            <Button Content="Browse..." Classes="secondary" Click="BtnBrowseFile_Click"/>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="Default Account:" VerticalAlignment="Center" Classes="muted"/>
+            <ComboBox x:Name="CmbAccount" Width="200" DisplayMemberBinding="{Binding Name}"/>
+          </StackPanel>
+
+          <Button Content="Import File into Ledger" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,11" Click="BtnImport_Click"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBlock Text="Default Account:" VerticalAlignment="Center" Classes="muted"/>
-          <ComboBox x:Name="CmbAccount" Width="200" DisplayMemberBinding="{Binding Name}"/>
-          <Button Content="Import File" Classes="primary" Click="BtnImport_Click"/>
+      </Border>
+
+      <!-- Right: Export Reports & Backups -->
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Export Reports &amp; Backups" Classes="section"/>
+            <TextBlock Text="Generate formatted spreadsheets or full CSV archives locally" Classes="muted"/>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox x:Name="TxtExportFolder" Width="320" Watermark="Export folder path"/>
+            <Button Content="Browse Folder..." Classes="secondary" Click="BtnBrowseFolder_Click"/>
+          </StackPanel>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Left" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Excel Workbook (.xlsx)" FontWeight="SemiBold"/>
+                <TextBlock Text="Formatted spreadsheet via ClosedXML" Classes="muted" FontSize="11"/>
+              </StackPanel>
+              <Button Content="Export .xlsx" Classes="success" HorizontalAlignment="Right" Click="BtnExportExcel_Click"/>
+            </DockPanel>
+          </Border>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Left" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="CSV Ledger (.csv)" FontWeight="SemiBold"/>
+                <TextBlock Text="UTF-8 comma-separated file of all transactions" Classes="muted" FontSize="11"/>
+              </StackPanel>
+              <Button Content="Export .csv" Classes="secondary" HorizontalAlignment="Right" Click="BtnExportCsv_Click"/>
+            </DockPanel>
+          </Border>
         </StackPanel>
-      </StackPanel>
-    </Border>
+      </Border>
+    </Grid>
 
     <TextBlock x:Name="LblStatus" Classes="status" TextWrapping="Wrap"/>
   </StackPanel>

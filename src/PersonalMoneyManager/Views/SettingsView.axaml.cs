@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Services;
 
@@ -17,21 +18,48 @@ public partial class SettingsView : UserControl, IAsyncLoadable
     {
         _onThemeChanged = onThemeChanged;
         InitializeComponent();
-        TxtDbPath.Text = AppDbContext.DatabasePath;
+        TxtDbPath.Text = $"Database Location: {AppDbContext.DatabasePath}";
     }
 
     public async Task LoadDataAsync()
     {
         var enabled = await AppServices.Security.IsLockEnabledAsync();
-        LblLockState.Text = enabled ? "Status: Lock screen is ENABLED" : "Status: Lock screen is DISABLED";
+        LblLockState.Text = enabled
+            ? "Status: Lock screen is ENABLED (salted PBKDF2-SHA256)"
+            : "Status: Lock screen is DISABLED — protect your data with a local PIN or password.";
         BtnDisableLock.IsVisible = enabled;
+        UpdateThemeCards();
     }
 
-    private async void BtnToggleTheme_Click(object? sender, RoutedEventArgs e)
+    private void UpdateThemeCards()
     {
-        var next = await AppServices.Theme.ToggleAsync();
+        var isLight = AppServices.Theme.CurrentTheme == "Light";
+        var p = AppServices.Theme.Palette;
+
+        BtnLightCard.BorderBrush = new SolidColorBrush(isLight ? p.Accent : p.Border);
+        BtnDarkCard.BorderBrush = new SolidColorBrush(!isLight ? p.Accent : p.Border);
+
+        LblLightTitle.Text = isLight ? "Light Mode (Active)" : "Light Mode";
+        LblLightTitle.Foreground = new SolidColorBrush(isLight ? p.Accent : p.TextPrimary);
+
+        LblDarkTitle.Text = !isLight ? "Dark Mode (Active)" : "Dark Mode";
+        LblDarkTitle.Foreground = new SolidColorBrush(!isLight ? p.Accent : p.TextPrimary);
+    }
+
+    private async void BtnSelectLight_Click(object? sender, RoutedEventArgs e)
+    {
+        await AppServices.Theme.SetThemeAsync("Light");
         _onThemeChanged();
-        LblStatus.Text = $"Theme switched to {next}.";
+        UpdateThemeCards();
+        LblStatus.Text = "Theme switched to Light.";
+    }
+
+    private async void BtnSelectDark_Click(object? sender, RoutedEventArgs e)
+    {
+        await AppServices.Theme.SetThemeAsync("Dark");
+        _onThemeChanged();
+        UpdateThemeCards();
+        LblStatus.Text = "Theme switched to Dark.";
     }
 
     private async void BtnSavePin_Click(object? sender, RoutedEventArgs e)
