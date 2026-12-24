@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.SettingsView">
+  <StackPanel Spacing="16">
+    <TextBlock Text="Settings" Classes="title"/>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Appearance" Classes="section"/>
+        <TextBlock Text="Toggle between Dark and Light themes." Classes="muted"/>
+        <Button Content="Toggle Dark / Light Theme" Classes="primary" HorizontalAlignment="Left" Click="BtnToggleTheme_Click"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Local Lock Screen (PIN / Password)" Classes="section"/>
+        <TextBlock x:Name="LblLockState" Text="Status: Lock screen is DISABLED" Classes="muted"/>
+        <WrapPanel Orientation="Horizontal">
+          <TextBox x:Name="TxtPin" Width="200" PasswordChar="•" Watermark="New PIN / Password (min 4)"/>
+          <TextBox x:Name="TxtConfirm" Width="200" PasswordChar="•" Watermark="Confirm PIN / Password"/>
+          <Button Content="Save Lock" Classes="primary" Click="BtnSavePin_Click"/>
+          <Button x:Name="BtnDisableLock" Content="Disable Lock" Classes="danger" Click="BtnDisableLock_Click"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Local SQLite Database" Classes="section"/>
+        <TextBox x:Name="TxtDbPath" IsReadOnly="True"/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock x:Name="LblStatus" Classes="status"/>
+  </StackPanel>
+</UserControl>

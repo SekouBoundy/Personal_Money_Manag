@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.ImportExportView">
+  <StackPanel Spacing="16">
+    <TextBlock Text="Import &amp; Export (CSV / Excel)" Classes="title"/>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Export Transactions" Classes="section"/>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBox x:Name="TxtExportFolder" Width="460" Watermark="Export folder path"/>
+          <Button Content="Browse Folder..." Classes="secondary" Click="BtnBrowseFolder_Click"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="Export CSV" Classes="primary" Click="BtnExportCsv_Click"/>
+          <Button Content="Export Excel (.xlsx)" Classes="primary" Click="BtnExportExcel_Click"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Import Transactions" Classes="section"/>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBox x:Name="TxtImportFile" Width="460" Watermark="Select .csv or .xlsx file"/>
+          <Button Content="Browse File..." Classes="secondary" Click="BtnBrowseFile_Click"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="Default Account:" VerticalAlignment="Center" Classes="muted"/>
+          <ComboBox x:Name="CmbAccount" Width="200" DisplayMemberBinding="{Binding Name}"/>
+          <Button Content="Import File" Classes="primary" Click="BtnImport_Click"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <TextBlock x:Name="LblStatus" Classes="status" TextWrapping="Wrap"/>
+  </StackPanel>
+</UserControl>

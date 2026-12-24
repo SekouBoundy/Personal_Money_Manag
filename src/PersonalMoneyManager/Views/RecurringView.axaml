@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.RecurringView">
+  <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,14">
+      <TextBlock Text="Recurring Transactions" Classes="title"/>
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Add Recurring Rule" Classes="section"/>
+          <WrapPanel Orientation="Horizontal">
+            <TextBox x:Name="TxtTitle" Width="180" Watermark="Title (e.g. Rent)"/>
+            <ComboBox x:Name="CmbType" Width="115" SelectedIndex="0">
+              <ComboBoxItem Content="Expense"/>
+              <ComboBoxItem Content="Income"/>
+            </ComboBox>
+            <TextBox x:Name="TxtAmount" Width="110" Watermark="Amount"/>
+            <ComboBox x:Name="CmbCurrency" Width="150" DisplayMemberBinding="{Binding DisplayLabel}"/>
+            <ComboBox x:Name="CmbAccount" Width="150" DisplayMemberBinding="{Binding Name}"/>
+            <ComboBox x:Name="CmbCategory" Width="150" DisplayMemberBinding="{Binding Name}"/>
+            <ComboBox x:Name="CmbFreq" Width="120" SelectedIndex="2">
+              <ComboBoxItem Content="Daily"/>
+              <ComboBoxItem Content="Weekly"/>
+              <ComboBoxItem Content="Monthly"/>
+              <ComboBoxItem Content="Yearly"/>
+            </ComboBox>
+            <DatePicker x:Name="DtpStart"/>
+          </WrapPanel>
+          <WrapPanel Orientation="Horizontal">
+            <Button Content="Add Rule" Classes="primary" Click="BtnAdd_Click"/>
+            <Button Content="Run Due Now" Classes="secondary" Click="BtnRunDue_Click"/>
+            <Button Content="Pause / Resume" Classes="secondary" Click="BtnToggle_Click"/>
+            <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
+          </WrapPanel>
+          <TextBlock x:Name="LblStatus" Classes="status"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card">
+      <DataGrid x:Name="GridRules" AutoGenerateColumns="True"/>
+    </Border>
+  </DockPanel>
+</UserControl>
