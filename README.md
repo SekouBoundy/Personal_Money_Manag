@@ -1,19 +1,19 @@
-# Personal Money Manager (WinForms)
+# Personal Money Manager (Avalonia UI)
 
-A fully local, offline-first **C# Windows Forms (`*.Designer.cs`)** desktop application using **Entity Framework Core**, **SQLite**, and **GDI+ charts**.
+A fully local, offline-first **C# / Avalonia UI** cross-platform desktop application using **Entity Framework Core**, **SQLite**, and **Avalonia vector charts**.
 
-Designed to open and edit directly inside **Visual Studio Community** (Windows) with full **drag-and-drop WinForms Designer** support on every form and user control.
+Runs natively on **macOS**, **Windows**, and **Linux** with **.NET 10**.
 
 ## Features
 - **Income, Expense & Transfer Tracking** with custom categories and search/filtering
 - **Multiple Accounts / Wallets** (Cash, Bank, Card, Savings)
 - **Multi-Currency Support** — defaults to **USD ($)** with built-in **TRY (₺)** and manual exchange rates
 - **Monthly Budgets** per category with threshold alerts (`OK` / `WARNING` / `EXCEEDED`)
-- **Dashboard & GDI+ Charts** — Net balance, monthly income/expense/cashflow KPIs, 6-month bar chart, and category breakdown donut chart
+- **Dashboard & Vector Charts** — Net balance, monthly income/expense/cashflow KPIs, 6-month bar chart, and category breakdown donut chart
 - **Recurring Transactions** — Daily, Weekly, Monthly, or Yearly rules processed automatically
 - **Savings Goals & Debt Tracking** — Progress tracking for targets, loans, and repayments
-- **CSV & Excel (`.xlsx`) Import / Export** powered by `ClosedXML` with native file/folder dialogs
-- **Optional Local PIN / Password Lock Screen** (`LockForm`) using salted PBKDF2-SHA256 hashing
+- **CSV & Excel (`.xlsx`) Import / Export** powered by `ClosedXML` with native OS file/folder pickers
+- **Optional Local PIN / Password Lock Screen** (`LockWindow`) using salted PBKDF2-SHA256 hashing
 - **Dark & Light Themes** toggleable from Settings or the sidebar
 
 ## Documentation (School Report / Defense)
@@ -22,8 +22,22 @@ Designed to open and edit directly inside **Visual Studio Community** (Windows) 
 - [UML Diagrams (Use Case, Class, Sequence)](docs/UML_DIAGRAMS.md)
 - [User & Setup Guide](docs/USER_GUIDE.md)
 
-## How to Open & Run (Visual Studio Community — Windows)
-1. Install the **.NET desktop development** workload in Visual Studio Installer.
-2. Double-click `PersonalMoneyManager.sln`.
-3. Double-click any form in `Forms/` (e.g., `MainForm.cs`, `DashboardControl.cs`, `LockForm.cs`) to open the **WinForms drag-and-drop Designer** (`*.Designer.cs`).
-4. Press **F5** to build and run.
+## Prerequisites
+- **.NET 10 SDK**
+- **VS Code** (with C# Dev Kit) or **Visual Studio / JetBrains Rider**
+
+## How to Run
+### Option 1 — VS Code
+1. Open the repository folder in **VS Code**.
+2. Press **F5** (uses `.vscode/launch.json`).
+
+### Option 2 — Terminal
+```bash
+dotnet run --project src/PersonalMoneyManager/PersonalMoneyManager.csproj
+```
+
+## Project Structure
+- `src/PersonalMoneyManager/Models/` — Entity models (`Account`, `Transaction`, `Budget`, `Category`, `Currency`, `RecurringTransaction`, `SavingsGoal`, `Debt`, `Setting`)
+- `src/PersonalMoneyManager/Data/` — EF Core `AppDbContext` and `DatabaseInitializer` (SQLite)
+- `src/PersonalMoneyManager/Services/` — Business logic, currency conversion, CSV/Excel import-export, PBKDF2 security, and theme management
+- `src/PersonalMoneyManager/Views/` — Avalonia UI views (`MainWindow`, `LockWindow`, `DashboardView`, `AccountsView`, `TransactionsView`, `BudgetsView`, `RecurringView`, `GoalsDebtsView`, `CategoriesView`, `CurrenciesView`, `ImportExportView`, `SettingsView`)
