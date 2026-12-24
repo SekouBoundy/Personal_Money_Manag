@@ -3,50 +3,81 @@
              x:Class="PersonalMoneyManager.Views.CurrenciesView">
   <DockPanel LastChildFill="True">
     <StackPanel DockPanel.Dock="Top" Spacing="16" Margin="0,0,0,16">
-      <StackPanel Spacing="2">
-        <TextBlock Text="Currencies &amp; Exchange Rates" Classes="title"/>
-        <TextBlock Text="Manage base currency and offline manual exchange rates" Classes="subtitle"/>
-      </StackPanel>
+      <!-- Header -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Spacing="2">
+          <TextBlock Text="Currencies &amp; Exchange Rates" Classes="title"/>
+          <TextBlock Text="Live exchange rates automatically synced via ExchangeRate API. No manual inputs required." Classes="subtitle"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="BtnSyncStatus"
+                  Background="{DynamicResource IncomeSoftBrush}"
+                  BorderBrush="{DynamicResource IncomeBrush}"
+                  BorderThickness="1"
+                  CornerRadius="16"
+                  Padding="14,7"
+                  Click="BtnSync_Click">
+            <TextBlock x:Name="LblSyncStatus" Text="● API Connected • Sync Now ↻" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource IncomeBrush}"/>
+          </Button>
+          <Button Content="+ Add Currency" Classes="primary" Click="BtnFocusTrack_Click"/>
+        </StackPanel>
+      </DockPanel>
 
-      <!-- Top 2 Currency Summary Cards -->
+      <!-- Top 2 Summary Cards -->
       <Grid ColumnDefinitions="*,*">
         <Border Grid.Column="0" Classes="card" Margin="0,0,14,0">
-          <StackPanel Spacing="6">
-            <TextBlock Text="BASE REPORTING CURRENCY" Classes="kpiLabel"/>
-            <TextBlock Text="USD ($) — US Dollar" FontSize="20" FontWeight="Bold"/>
-            <TextBlock Text="All dashboard totals &amp; charts normalize to USD" Classes="muted"/>
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <TextBlock Text="BASE REPORTING CURRENCY" Classes="kpiLabel" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+              <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Right">
+                <TextBlock Text="Primary Base" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+              </Border>
+            </DockPanel>
+            <TextBlock Text="🇺🇸 USD — United States Dollar" FontSize="19" FontWeight="Bold"/>
+            <TextBlock Text="All system balances, invoices, and reports automatically normalize to USD." Classes="muted" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
+
         <Border Grid.Column="1" Classes="card">
-          <StackPanel Spacing="6">
-            <TextBlock Text="SECONDARY BUILT-IN CURRENCY" Classes="kpiLabel"/>
-            <TextBlock x:Name="LblSecondaryTitle" Text="TRY (₺) — Turkish Lira" FontSize="20" FontWeight="Bold"/>
-            <TextBlock x:Name="LblSecondaryRate" Text="Manual Rate: 1 USD" FontSize="12" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <TextBlock Text="AUTOMATED LIVE API FEED" Classes="kpiLabel" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+              <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Right">
+                <TextBlock Text="Auto-Sync Live" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+              </Border>
+            </DockPanel>
+            <TextBlock Text="⚡ OpenExchange Rates API" FontSize="19" FontWeight="Bold"/>
+            <TextBlock Text="Fetching mid-market rates automatically. Manual rate overrides are disabled." Classes="muted" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
       </Grid>
 
-      <!-- Add / Edit Form -->
-      <Border Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Text="Add or Update Currency" Classes="section"/>
-          <WrapPanel Orientation="Horizontal">
-            <TextBox x:Name="TxtCode" Width="95" Watermark="Code (EUR)"/>
-            <TextBox x:Name="TxtName" Width="170" Watermark="Name (Euro)"/>
-            <TextBox x:Name="TxtSymbol" Width="85" Watermark="Symbol (€)"/>
-            <TextBox x:Name="TxtRate" Width="130" Watermark="Rate to USD"/>
-            <Button Content="Save Currency" Classes="primary" Click="BtnSave_Click"/>
-            <Button Content="Edit Selected" Classes="secondary" Click="BtnEdit_Click"/>
-            <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
-          </WrapPanel>
-          <TextBlock x:Name="LblStatus" Classes="status"/>
-        </StackPanel>
+      <!-- Track Another Currency Bar -->
+      <Border Classes="card" Padding="14,12">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="Track another currency from API:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <ComboBox x:Name="CmbPresets" Width="280" DisplayMemberBinding="{Binding Display}"/>
+            <Button Content="+ Track Currency" Classes="secondary" Click="BtnTrack_Click"/>
+          </StackPanel>
+          <TextBlock x:Name="LblStatus" Text="Rates fetched instantly via API." Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </DockPanel>
       </Border>
     </StackPanel>
 
+    <!-- Live Tracked Currencies Table -->
     <Border Classes="card">
       <DockPanel LastChildFill="True">
-        <TextBlock Text="Configured Exchange Rates" Classes="section" DockPanel.Dock="Top" Margin="0,0,0,10"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="Live Tracked Currencies" Classes="section"/>
+            <TextBlock x:Name="LblCount" Text="(0 active)" Classes="muted" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <TextBox x:Name="TxtSearch" Width="220" Watermark="Search currencies..." TextChanged="TxtSearch_TextChanged"/>
+            <Button Content="Remove Selected" Classes="danger" Click="BtnDelete_Click"/>
+          </StackPanel>
+        </DockPanel>
         <DataGrid x:Name="GridCurrencies" AutoGenerateColumns="True"/>
       </DockPanel>
     </Border>

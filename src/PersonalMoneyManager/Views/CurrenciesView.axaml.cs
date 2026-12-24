@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using PersonalMoneyManager.Models;
 using PersonalMoneyManager.Services;
 
@@ -11,70 +12,116 @@ namespace PersonalMoneyManager.Views;
 public partial class CurrenciesView : UserControl, IAsyncLoadable
 {
     private List<Currency> _rows = new();
+    private List<Currency> _filtered = new();
 
-    public CurrenciesView() => InitializeComponent();
+    public CurrenciesView()
+    {
+        InitializeComponent();
+        CmbPresets.ItemsSource = CurrencyService.AvailablePresets;
+        CmbPresets.SelectedIndex = 0;
+    }
 
     public async Task LoadDataAsync()
     {
-        _rows = await AppServices.Currency.GetAllAsync();
-        var tryRow = _rows.FirstOrDefault(c => c.Code == "TRY");
-        if (tryRow is not null && tryRow.RateToBase > 0)
-            LblSecondaryRate.Text = $"Manual Rate: 1 USD = {1m / tryRow.RateToBase:N2} TRY";
+        await AppServices.Currency.SyncLiveRatesAsync();
+        await RefreshListAsync();
+    }
 
-        GridCurrencies.ItemsSource = _rows.Select(c => new
+    private async Task RefreshListAsync()
+    {
+        _rows = await AppServices.Currency.GetAllAsync();
+        var p = AppServices.Theme.Palette;
+
+        if (AppServices.Currency.IsApiConnected)
         {
-            CODE = c.Code,
-            CURRENCY_NAME = c.Name,
-            SYMBOL = c.Symbol,
-            RATE_TO_BASE = c.RateToBase.ToString("0.######"),
-            BASE = c.IsBase ? "Default" : ""
+            LblSyncStatus.Text = "● API Connected • Synced just now ↻";
+            LblSyncStatus.Foreground = new SolidColorBrush(p.Income);
+            BtnSyncStatus.Background = new SolidColorBrush(p.IncomeSoft);
+            BtnSyncStatus.BorderBrush = new SolidColorBrush(p.Income);
+        }
+        else
+        {
+            LblSyncStatus.Text = "● Offline Mode • Using cached rates ↻";
+            LblSyncStatus.Foreground = new SolidColorBrush(p.Warning);
+            BtnSyncStatus.Background = new SolidColorBrush(p.WarningSoft);
+            BtnSyncStatus.BorderBrush = new SolidColorBrush(p.Warning);
+        }
+
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var term = TxtSearch.Text?.Trim().ToLowerInvariant() ?? string.Empty;
+        _filtered = string.IsNullOrWhiteSpace(term)
+            ? _rows
+            : _rows.Where(c => c.Code.ToLowerInvariant().Contains(term) || c.Name.ToLowerInvariant().Contains(term)).ToList();
+
+        LblCount.Text = $"({_rows.Count} active)";
+
+        var syncedLabel = AppServices.Currency.LastSyncedAt?.ToString("HH:mm") ?? "Cached";
+        GridCurrencies.ItemsSource = _filtered.Select(c =>
+        {
+            var perUsd = c.RateToBase > 0 ? 1m / c.RateToBase : 1m;
+            return new
+            {
+                CURRENCY = $"{GetFlag(c.Code)} {c.Code} — {c.Name}",
+                SYMBOL = c.Symbol,
+                RATE_1_USD = perUsd.ToString("0.0000"),
+                INVERSE = $"{c.RateToBase:0.0000} USD",
+                LAST_UPDATED = c.IsBase ? "Live" : syncedLabel,
+                STATUS = c.IsBase ? "Base Currency" : "Active • API"
+            };
         }).ToList();
     }
 
-    private async void BtnSave_Click(object? sender, RoutedEventArgs e)
+    private static string GetFlag(string code) => code.ToUpperInvariant() switch
     {
-        if (string.IsNullOrWhiteSpace(TxtCode.Text) ||
-            string.IsNullOrWhiteSpace(TxtName.Text) ||
-            string.IsNullOrWhiteSpace(TxtSymbol.Text) ||
-            !decimal.TryParse(TxtRate.Text, out var rate) || rate <= 0)
-        {
-            LblStatus.Text = "Fill Code, Name, Symbol, and a positive rate.";
-            return;
-        }
+        "USD" => "🇺🇸",
+        "EUR" => "🇪🇺",
+        "TRY" => "🇹🇷",
+        "GBP" => "🇬🇧",
+        "CAD" => "🇨🇦",
+        "JPY" => "🇯🇵",
+        "AUD" => "🇦🇺",
+        "CHF" => "🇨🇭",
+        "SAR" => "🇸🇦",
+        "AED" => "🇦🇪",
+        "CNY" => "🇨🇳",
+        _ => "🌐"
+    };
 
-        var code = TxtCode.Text.Trim().ToUpperInvariant();
-        await AppServices.Currency.SaveCurrencyAsync(new Currency
-        {
-            Code = code,
-            Name = TxtName.Text.Trim(),
-            Symbol = TxtSymbol.Text.Trim(),
-            RateToBase = rate
-        });
-        LblStatus.Text = $"Saved {code}.";
-        TxtCode.Text = string.Empty;
-        TxtName.Text = string.Empty;
-        TxtSymbol.Text = string.Empty;
-        TxtRate.Text = string.Empty;
-        await LoadDataAsync();
+    private async void BtnSync_Click(object? sender, RoutedEventArgs e)
+    {
+        LblSyncStatus.Text = "↻ Syncing...";
+        var (ok, count) = await AppServices.Currency.SyncLiveRatesAsync();
+        LblStatus.Text = ok
+            ? $"Synced {count} live rate(s) from API."
+            : "API unreachable — using cached rates.";
+        await RefreshListAsync();
     }
 
-    private void BtnEdit_Click(object? sender, RoutedEventArgs e)
+    private void BtnFocusTrack_Click(object? sender, RoutedEventArgs e) => CmbPresets.Focus();
+
+    private async void BtnTrack_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridCurrencies.SelectedIndex;
-        if (idx < 0 || idx >= _rows.Count) return;
-        var c = _rows[idx];
-        TxtCode.Text = c.Code;
-        TxtName.Text = c.Name;
-        TxtSymbol.Text = c.Symbol;
-        TxtRate.Text = c.RateToBase.ToString("0.######");
+        if (CmbPresets.SelectedItem is not CurrencyPreset preset) return;
+        var added = await AppServices.Currency.TrackPresetAsync(preset);
+        LblStatus.Text = added
+            ? $"Added {preset.Code} with live rate."
+            : $"{preset.Code} is already tracked.";
+        await RefreshListAsync();
     }
+
+    private void TxtSearch_TextChanged(object? sender, TextChangedEventArgs e) => ApplyFilter();
 
     private async void BtnDelete_Click(object? sender, RoutedEventArgs e)
     {
         var idx = GridCurrencies.SelectedIndex;
-        if (idx < 0 || idx >= _rows.Count) return;
-        var ok = await AppServices.Currency.DeleteCurrencyAsync(_rows[idx].Code);
-        LblStatus.Text = ok ? "Currency deleted." : "Cannot delete base or in-use currency.";
-        await LoadDataAsync();
+        if (idx < 0 || idx >= _filtered.Count) return;
+        var code = _filtered[idx].Code;
+        var ok = await AppServices.Currency.DeleteCurrencyAsync(code);
+        LblStatus.Text = ok ? $"Removed {code}." : "Cannot remove base or in-use currency.";
+        await RefreshListAsync();
     }
 }
