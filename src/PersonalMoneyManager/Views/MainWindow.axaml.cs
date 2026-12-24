@@ -80,9 +80,9 @@ public partial class MainWindow : Window
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
         LeftSidebar.Classes.Set("collapsed", _isSidebarCollapsed);
-        LeftSidebar.Width = _isSidebarCollapsed ? 66 : 225;
-        BtnToggleSidebar.Content = _isSidebarCollapsed ? "›" : "‹";
-        ToolTip.SetTip(BtnToggleSidebar, _isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar");
+        LeftSidebar.Width = _isSidebarCollapsed ? 68 : 225;
+        SidebarExpandedHeader.IsVisible = !_isSidebarCollapsed;
+        SidebarCollapsedHeader.IsVisible = _isSidebarCollapsed;
     }
 
     private void BtnToggleAiPanel_Click(object? sender, RoutedEventArgs e)
