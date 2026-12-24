@@ -3,60 +3,159 @@
         x:Class="PersonalMoneyManager.Views.LoginWindow"
         Title="BizFlow Money Manager — Sign In"
         Width="1280" Height="820"
-        MinWidth="520" MinHeight="500"
+        MinWidth="860" MinHeight="600"
         WindowStartupLocation="CenterScreen">
-  <Grid Background="{DynamicResource AppBgBrush}">
-    <Border Classes="card"
-            Width="410"
-            Padding="32"
-            CornerRadius="16"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            BoxShadow="0 8 24 0 #140F172A">
-      <StackPanel Spacing="14">
-        <Border Width="48" Height="48"
-                CornerRadius="12"
-                Background="{DynamicResource AccentBrush}"
-                HorizontalAlignment="Center">
-          <TextBlock Text="🏢" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+  <Grid ColumnDefinitions="1.05*,1.15*">
+    <!-- Left Brand & Value Panel -->
+    <Border Grid.Column="0" Padding="48">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#4F46E5" Offset="0"/>
+          <GradientStop Color="#3730A3" Offset="0.6"/>
+          <GradientStop Color="#1E1B4B" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+
+      <DockPanel LastChildFill="True">
+        <!-- Top Brand -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12">
+          <Border Width="42" Height="42" CornerRadius="10" Background="#28FFFFFF">
+            <TextBlock Text="🏢" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="BizFlow" FontSize="18" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="Business Money Manager" FontSize="12" Foreground="#C7D2FE"/>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Bottom Status Pill -->
+        <Border DockPanel.Dock="Bottom"
+                Background="#1FFFFFFF"
+                CornerRadius="16"
+                Padding="14,7"
+                HorizontalAlignment="Left">
+          <TextBlock Text="● SQLite / EF Core • Local Vault Connected" FontSize="12" FontWeight="SemiBold" Foreground="#A7F3D0"/>
         </Border>
 
-        <StackPanel Spacing="4">
-          <TextBlock Text="BizFlow Money Manager" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
-          <TextBlock Text="Sign in to your company workspace &amp; database" Classes="muted" HorizontalAlignment="Center"/>
+        <!-- Center Hero & Feature Cards -->
+        <StackPanel VerticalAlignment="Center" Spacing="24" MaxWidth="460">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Adaptive financial control for growing businesses."
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       TextWrapping="Wrap"
+                       LineHeight="38"/>
+            <TextBlock Text="Manage cashflow, client invoices, vendor bills, VAT reserves, and AI-powered insights from one unified desktop workspace."
+                       FontSize="14"
+                       Foreground="#E0E7FF"
+                       TextWrapping="Wrap"
+                       LineHeight="22"/>
+          </StackPanel>
+
+          <StackPanel Spacing="12">
+            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
+              <StackPanel Spacing="3">
+                <TextBlock Text="Adaptive Workspace Presets" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                <TextBlock Text="Tailors modules &amp; KPIs for Agency, Retail, Freelance, or Custom businesses." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
+              <StackPanel Spacing="3">
+                <TextBlock Text="AI Financial Advisor" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                <TextBlock Text="Ask questions and get instant recommendations grounded in your live database." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <Border Background="#18FFFFFF" CornerRadius="12" Padding="16,14">
+              <StackPanel Spacing="3">
+                <TextBlock Text="Invoices, Tax &amp; P&amp;L Export" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                <TextBlock Text="Track A/R &amp; A/P due dates, VAT reserves, and export formatted Excel reports." FontSize="12" Foreground="#C7D2FE" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </StackPanel>
-
-        <Border Background="{DynamicResource IncomeSoftBrush}" CornerRadius="14" Padding="12,5" HorizontalAlignment="Center">
-          <TextBlock Text="● SQLite / EF Core • Local DB Connected" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource IncomeBrush}"/>
-        </Border>
-
-        <StackPanel Spacing="6">
-          <TextBlock Text="WORK EMAIL" Classes="kpiLabel"/>
-          <TextBox x:Name="TxtEmail" Text="founder@acmedesign.co" Watermark="founder@company.com"/>
-        </StackPanel>
-
-        <StackPanel Spacing="6">
-          <TextBlock Text="PASSWORD" Classes="kpiLabel"/>
-          <TextBox x:Name="TxtPassword" PasswordChar="•" Text="demo1234" Watermark="Enter password" KeyDown="TxtPassword_KeyDown"/>
-        </StackPanel>
-
-        <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
-
-        <Button Content="Sign In to Workspace"
-                Classes="primary"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                Padding="0,11"
-                Click="BtnSignIn_Click"/>
-
-        <Button Content="New company? Create Workspace &amp; Run Setup Wizard →"
-                Background="Transparent"
-                Foreground="{DynamicResource TextSecondaryBrush}"
-                FontSize="12"
-                HorizontalAlignment="Center"
-                Padding="4,2"
-                Click="BtnOnboarding_Click"/>
-      </StackPanel>
+      </DockPanel>
     </Border>
+
+    <!-- Right Sign-In Panel -->
+    <Grid Grid.Column="1" Background="{DynamicResource AppBgBrush}" Margin="32">
+      <Border Classes="card"
+              Width="430"
+              Padding="36"
+              CornerRadius="16"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              BoxShadow="0 10 30 0 #140F172A">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Welcome back" FontSize="24" FontWeight="Bold"/>
+            <TextBlock Text="Sign in to access your company workspace" Classes="muted" FontSize="13"/>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="WORK EMAIL" Classes="kpiLabel"/>
+            <TextBox x:Name="TxtEmail"
+                     Padding="12,10"
+                     CornerRadius="8"
+                     Watermark="founder@company.com"
+                     KeyDown="TxtInput_KeyDown"/>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="PASSWORD" Classes="kpiLabel"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="TxtPassword"
+                       Grid.Column="0"
+                       PasswordChar="•"
+                       Padding="12,10"
+                       CornerRadius="8"
+                       Watermark="Enter your password"
+                       Margin="0,0,8,0"
+                       KeyDown="TxtInput_KeyDown"/>
+              <Button x:Name="BtnTogglePw"
+                      Grid.Column="1"
+                      Content="Show"
+                      Classes="secondary"
+                      Padding="12,10"
+                      Click="BtnTogglePw_Click"/>
+            </Grid>
+          </StackPanel>
+
+          <Border x:Name="ErrorBanner"
+                  Background="{DynamicResource ExpenseSoftBrush}"
+                  BorderBrush="{DynamicResource ExpenseBrush}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="12,9"
+                  IsVisible="False">
+            <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
+          </Border>
+
+          <Button x:Name="BtnSignIn"
+                  Content="Sign In to Workspace →"
+                  Classes="primary"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Padding="0,12"
+                  FontSize="14"
+                  Click="BtnSignIn_Click"/>
+
+          <Grid ColumnDefinitions="*,Auto,*" Margin="0,4">
+            <Border Grid.Column="0" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="NEW WORKSPACE" Classes="kpiLabel" Margin="12,0"/>
+            <Border Grid.Column="2" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center"/>
+          </Grid>
+
+          <Button Content="Create Company &amp; Run Setup Wizard"
+                  Classes="secondary"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  Padding="0,11"
+                  Click="BtnOnboarding_Click"/>
+        </StackPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>

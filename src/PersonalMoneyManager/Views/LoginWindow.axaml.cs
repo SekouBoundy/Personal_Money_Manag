@@ -10,40 +10,77 @@ public partial class LoginWindow : Window
 {
     public event Action? SignedIn;
     public event Action? OpenOnboarding;
+    private bool _showPassword;
 
     public LoginWindow()
     {
         InitializeComponent();
         TxtEmail.Text = AppServices.Workspace.Company.Email;
+        TxtPassword.Text = "demo1234";
         Opened += (_, _) => TxtPassword.Focus();
+    }
+
+    private void BtnTogglePw_Click(object? sender, RoutedEventArgs e)
+    {
+        _showPassword = !_showPassword;
+        TxtPassword.PasswordChar = _showPassword ? '\0' : '•';
+        BtnTogglePw.Content = _showPassword ? "Hide" : "Show";
     }
 
     private void BtnSignIn_Click(object? sender, RoutedEventArgs e) => TrySignIn();
 
-    private void TxtPassword_KeyDown(object? sender, KeyEventArgs e)
+    private void TxtInput_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) TrySignIn();
     }
 
     private async void TrySignIn()
     {
-        if (string.IsNullOrWhiteSpace(TxtEmail.Text))
+        ErrorBanner.IsVisible = false;
+
+        if (string.IsNullOrWhiteSpace(TxtEmail.Text) || !TxtEmail.Text.Contains('@'))
         {
-            LblError.Text = "Please enter your work email.";
+            ShowError("Please enter a valid work email address.");
+            TxtEmail.Focus();
             return;
         }
 
-        if (await AppServices.Security.IsLockEnabledAsync())
+        if (string.IsNullOrWhiteSpace(TxtPassword.Text))
         {
-            var ok = await AppServices.Security.VerifyStoredPinAsync(TxtPassword.Text ?? string.Empty);
-            if (!ok)
-            {
-                LblError.Text = "Incorrect PIN / password.";
-                return;
-            }
+            ShowError("Please enter your password.");
+            TxtPassword.Focus();
+            return;
         }
 
-        SignedIn?.Invoke();
+        BtnSignIn.IsEnabled = false;
+        BtnSignIn.Content = "Signing in...";
+
+        try
+        {
+            if (await AppServices.Security.IsLockEnabledAsync())
+            {
+                var ok = await AppServices.Security.VerifyStoredPinAsync(TxtPassword.Text);
+                if (!ok)
+                {
+                    ShowError("Incorrect password or PIN. Please try again.");
+                    TxtPassword.Focus();
+                    return;
+                }
+            }
+
+            SignedIn?.Invoke();
+        }
+        finally
+        {
+            BtnSignIn.IsEnabled = true;
+            BtnSignIn.Content = "Sign In to Workspace →";
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        LblError.Text = message;
+        ErrorBanner.IsVisible = true;
     }
 
     private void BtnOnboarding_Click(object? sender, RoutedEventArgs e) => OpenOnboarding?.Invoke();
