@@ -2,9 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PersonalMoneyManager.Views.OnboardingWindow"
         Title="BizFlow — Business Setup Wizard"
-        Width="820" Height="580"
-        WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        Width="1280" Height="820"
+        MinWidth="820" MinHeight="580"
+        WindowStartupLocation="CenterScreen">
   <Grid Background="{DynamicResource AppBgBrush}" Margin="28">
     <Border Classes="card" Padding="28" CornerRadius="16" VerticalAlignment="Center" BoxShadow="0 8 24 0 #140F172A">
       <StackPanel Spacing="18">

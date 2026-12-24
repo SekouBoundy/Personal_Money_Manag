@@ -2,9 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PersonalMoneyManager.Views.LoginWindow"
         Title="BizFlow Money Manager — Sign In"
-        Width="560" Height="520"
-        WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        Width="1280" Height="820"
+        MinWidth="520" MinHeight="500"
+        WindowStartupLocation="CenterScreen">
   <Grid Background="{DynamicResource AppBgBrush}">
     <Border Classes="card"
             Width="410"

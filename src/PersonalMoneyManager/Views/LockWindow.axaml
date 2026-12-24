@@ -2,9 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PersonalMoneyManager.Views.LockWindow"
         Title="Money Manager Locked"
-        Width="520" Height="420"
-        WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        Width="1280" Height="820"
+        MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
   <Grid Background="{DynamicResource AppBgBrush}">
     <Border Classes="card"
             Width="380"
