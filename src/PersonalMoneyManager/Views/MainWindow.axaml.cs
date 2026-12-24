@@ -94,19 +94,14 @@ public partial class MainWindow : Window
     private void HighlightActiveNav()
     {
         var p = AppServices.Theme.Palette;
+        var activeBg = Color.FromArgb(26, p.Accent.R, p.Accent.G, p.Accent.B);
         foreach (var (key, btn) in _navButtons)
         {
             if (key == _activeKey)
             {
-                btn.Background = new SolidColorBrush(p.Accent);
-                btn.Foreground = Brushes.White;
-                btn.FontWeight = FontWeight.SemiBold;
-            }
-            else if (key == "Customize")
-            {
-                btn.Background = new SolidColorBrush(Color.FromArgb(20, p.Accent.R, p.Accent.G, p.Accent.B));
+                btn.Background = new SolidColorBrush(activeBg);
                 btn.Foreground = new SolidColorBrush(p.Accent);
-                btn.FontWeight = FontWeight.Medium;
+                btn.FontWeight = FontWeight.SemiBold;
             }
             else
             {
@@ -120,7 +115,6 @@ public partial class MainWindow : Window
     private async Task LoadAiChatAsync()
     {
         var history = await AppServices.AiAdvisor.GetHistoryAsync();
-        var p = AppServices.Theme.Palette;
 
         AiMessagesList.ItemsSource = history.Select(m =>
         {
@@ -130,10 +124,8 @@ public partial class MainWindow : Window
                 m.Content,
                 HasHeader = !isUser,
                 Header = "AI ANALYSIS (FROM YOUR DB)",
-                HeaderBrush = new SolidColorBrush(p.Accent),
-                BubbleBg = new SolidColorBrush(isUser ? p.Accent : p.CardBg),
-                BubbleBorder = new SolidColorBrush(isUser ? p.Accent : p.Border),
-                TextBrush = isUser ? (IBrush)Brushes.White : new SolidColorBrush(p.TextPrimary),
+                BubbleBg = new SolidColorBrush(Color.Parse(isUser ? "#1E293B" : "#131C31")),
+                BubbleBorder = new SolidColorBrush(Color.Parse(isUser ? "#334155" : "#27354F")),
                 HasAction = !string.IsNullOrWhiteSpace(m.ActionTarget),
                 ActionTarget = m.ActionTarget ?? string.Empty,
                 ActionLabel = m.ActionLabel ?? string.Empty
@@ -143,10 +135,7 @@ public partial class MainWindow : Window
         AiChatScroll.ScrollToEnd();
     }
 
-    private async void BtnAskAi_Click(object? sender, RoutedEventArgs e)
-    {
-        await SendAiPromptAsync(TxtAiInput.Text);
-    }
+    private async void BtnAskAi_Click(object? sender, RoutedEventArgs e) => await SendAiPromptAsync(TxtAiInput.Text);
 
     private async void TxtAiInput_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -176,7 +165,7 @@ public partial class MainWindow : Window
 
     private void UpdateThemeButtonText()
     {
-        BtnToggleTheme.Content = AppServices.Theme.CurrentTheme == "Light"
+        LblToggleTheme.Text = AppServices.Theme.CurrentTheme == "Light"
             ? "Switch to Dark Mode"
             : "Switch to Light Mode";
         HighlightActiveNav();
