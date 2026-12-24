@@ -51,12 +51,15 @@ public partial class DashboardView : UserControl, IAsyncLoadable
         var margin = summary.MonthlyIncome > 0
             ? (double)(summary.MonthlyNet / summary.MonthlyIncome) * 100.0
             : 0;
-        LblMarginSub.Text = $"{margin:0.1}% Margin";
+        LblMarginBadge.Text = $"{margin:0.1}% Margin";
+        LblMarginBadge.Foreground = new SolidColorBrush(margin >= 0 ? p.Income : p.Expense);
 
         var accounts = await AppServices.Finance.GetAccountsWithBalancesAsync();
         LblBalanceSub.Text = $"{accounts.Count} Business Account(s)";
 
         _cashflow = await AppServices.Finance.GetMonthlyCashflowAsync(6);
+        if (_cashflow.Count >= 2)
+            LblChartRange.Text = $"{_cashflow.First().Label} – {_cashflow.Last().Label}";
         BarChart.SetData(_cashflow);
 
         // Tax / VAT estimate
@@ -90,9 +93,11 @@ public partial class DashboardView : UserControl, IAsyncLoadable
             return new
             {
                 Title = $"{inv.InvoiceNumber} • {inv.PartyName}",
+                StatusText = isOverdue ? "OVERDUE" : "PENDING",
                 Subtitle = sub,
                 AmountText = $"{sym}{inv.Amount:N2}",
                 BgBrush = new SolidColorBrush(isOverdue ? p.ExpenseSoft : p.WarningSoft),
+                PillBg = new SolidColorBrush(p.CardBg),
                 BorderBrush = new SolidColorBrush(isOverdue ? p.Expense : p.Warning),
                 SubBrush = new SolidColorBrush(isOverdue ? p.Expense : p.Warning)
             };
@@ -114,6 +119,8 @@ public partial class DashboardView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
+    private async void BtnRefresh_Click(object? sender, RoutedEventArgs e) => await LoadDataAsync();
     private void BtnCustomize_Click(object? sender, RoutedEventArgs e) => _navigate("Customize");
     private void BtnNewInvoice_Click(object? sender, RoutedEventArgs e) => _navigate("Invoices");
+    private void BtnRecurring_Click(object? sender, RoutedEventArgs e) => _navigate("Recurring");
 }
