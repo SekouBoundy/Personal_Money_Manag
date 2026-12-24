@@ -87,9 +87,10 @@ classDiagram
     }
 
     class ThemeService {
-        +ApplyTheme(themeName)
-        +LoadAndApplyThemeAsync()
-        +ToggleThemeAsync() string
+        +ApplyTheme()
+        +LoadAsync() Task~string~
+        +ToggleAsync() Task~string~
+        +SetThemeAsync(themeName)
     }
 
     FinanceService --> AppDbContext
@@ -137,14 +138,14 @@ sequenceDiagram
     participant Win as MainWindow
 
     App->>Init: InitializeAsync() (EnsureCreated + Seed Defaults)
-    App->>Theme: LoadAndApplyThemeAsync()
+    App->>Theme: LoadAsync()
     App->>Rec: ProcessDueRecurringAsync()
     App->>Sec: IsLockEnabledAsync()
     alt Lock Enabled
         Sec-->>App: true
-        App->>Win: Show LockScreenView
+        App->>Win: Show LockWindow
     else Lock Disabled
         Sec-->>App: false
-        App->>Win: Show DashboardView directly
+        App->>Win: Show MainWindow (DashboardView)
     end
 ```

@@ -1,20 +1,29 @@
-# Personal Money Manager — User & Setup Guide (WinForms)
+# Personal Money Manager — User & Setup Guide (Avalonia UI)
 
 ## 1. Prerequisites
-- **Windows 10 / 11** (or a Windows VM like Parallels / UTM if developing on macOS)
-- **Visual Studio Community** with the **.NET desktop development** workload
+- **macOS**, **Windows 10 / 11**, or **Linux**
 - **.NET 10 SDK**
+- **VS Code** (with C# Dev Kit), **Visual Studio**, or **JetBrains Rider**
 
-## 2. Opening & Editing in Visual Studio Designer
-1. Open `PersonalMoneyManager.sln` in **Visual Studio Community**.
-2. In Solution Explorer, expand `src/PersonalMoneyManager/Forms/`.
-3. Double-click any form or control (for example `MainForm.cs`, `DashboardControl.cs`, `TransactionsControl.cs`, or `LockForm.cs`).
-4. Visual Studio opens the **drag-and-drop WinForms Designer** backed by the matching `*.Designer.cs` file.
-5. Press **F5** to build and run.
+## 2. Running the App
+### Option A — VS Code (Recommended)
+1. Open the repository folder in **VS Code**.
+2. Press **F5** (uses `.vscode/launch.json` targeting `net10.0`).
 
-## 3. Cross-Compiling Check on macOS
-The `.csproj` sets `<EnableWindowsTargeting>true</EnableWindowsTargeting>`, so `dotnet build` can verify compilation even on macOS/Linux (running the WinForms GUI requires Windows).
+### Option B — Terminal
+```bash
+dotnet run --project src/PersonalMoneyManager/PersonalMoneyManager.csproj
+```
+
+## 3. Project Views (`src/PersonalMoneyManager/Views/`)
+- `MainWindow.axaml` — Sidebar navigation shell, theme toggle, and app lock trigger
+- `LockWindow.axaml` — Optional PIN/password unlock dialog
+- `DashboardView.axaml` — Monthly KPIs, 6-month cashflow bar chart, category donut chart, and accounts overview
+- `AccountsView.axaml`, `TransactionsView.axaml`, `BudgetsView.axaml`, `CategoriesView.axaml`
+- `RecurringView.axaml`, `GoalsDebtsView.axaml`, `CurrenciesView.axaml`, `ImportExportView.axaml`, `SettingsView.axaml`
 
 ## 4. Where Your Data Lives
-Your database is stored locally as a single SQLite file:
-- `%LOCALAPPDATA%\PersonalMoneyManager\personal_money_manager.db`
+Your database is stored locally as a single SQLite file inside `LocalApplicationData`:
+- **macOS:** `~/.local/share/PersonalMoneyManager/personal_money_manager.db`
+- **Windows:** `%LOCALAPPDATA%\PersonalMoneyManager\personal_money_manager.db`
+- **Linux:** `~/.local/share/PersonalMoneyManager/personal_money_manager.db`
