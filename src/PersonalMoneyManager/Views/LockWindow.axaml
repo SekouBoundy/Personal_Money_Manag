@@ -1,17 +1,57 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PersonalMoneyManager.Views.LockWindow"
-        Title="Personal Money Manager - Unlock"
-        Width="420" Height="260"
+        Title="Money Manager Locked"
+        Width="520" Height="420"
         WindowStartupLocation="CenterScreen"
         CanResize="False">
-  <Border Padding="28" Background="{DynamicResource AppBgBrush}">
-    <StackPanel Spacing="14" VerticalAlignment="Center">
-      <TextBlock Text="Unlock Personal Money Manager" Classes="title" FontSize="18"/>
-      <TextBlock Text="Enter your local PIN or password to continue." Classes="muted"/>
-      <TextBox x:Name="TxtPin" PasswordChar="•" Watermark="PIN or password" KeyDown="TxtPin_KeyDown"/>
-      <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
-      <Button Content="Unlock" Classes="primary" HorizontalAlignment="Right" Click="BtnUnlock_Click"/>
-    </StackPanel>
-  </Border>
+  <Grid Background="{DynamicResource AppBgBrush}">
+    <Border Classes="card"
+            Width="380"
+            Padding="32"
+            CornerRadius="16"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            BoxShadow="0 8 24 0 #140F172A">
+      <StackPanel Spacing="14">
+        <Border Width="48" Height="48"
+                CornerRadius="12"
+                Background="{DynamicResource AccentBrush}"
+                HorizontalAlignment="Center"
+                Margin="0,0,0,4">
+          <TextBlock Text="🔒" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+        </Border>
+
+        <TextBlock Text="Money Manager Locked"
+                   FontSize="20" FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Enter your local PIN or password to unlock your vault"
+                   Classes="muted"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,6"/>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="PIN / PASSWORD" Classes="kpiLabel"/>
+          <TextBox x:Name="TxtPin" PasswordChar="•" Watermark="Enter PIN or password" KeyDown="TxtPin_KeyDown"/>
+        </StackPanel>
+
+        <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
+
+        <Button Content="Unlock App"
+                Classes="primary"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Padding="0,11"
+                Click="BtnUnlock_Click"/>
+
+        <TextBlock Text="Salted PBKDF2-SHA256 • 100% Local SQLite Vault"
+                   FontSize="11"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   HorizontalAlignment="Center"
+                   Margin="0,4,0,0"/>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>

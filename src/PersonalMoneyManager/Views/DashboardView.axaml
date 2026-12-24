@@ -3,82 +3,162 @@
              xmlns:views="clr-namespace:PersonalMoneyManager.Views"
              x:Class="PersonalMoneyManager.Views.DashboardView">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Spacing="16">
-      <!-- Header & Month Selector -->
+    <StackPanel Spacing="18">
+      <!-- Header -->
       <DockPanel>
-        <TextBlock Text="Dashboard" Classes="title" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <Button Content="&lt;" Classes="secondary" Click="BtnPrevMonth_Click"/>
-          <TextBlock x:Name="LblMonth" Text="December 2026" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="130" TextAlignment="Center"/>
-          <Button Content="&gt;" Classes="secondary" Click="BtnNextMonth_Click"/>
-          <Button Content="Refresh" Classes="primary" Click="BtnRefresh_Click"/>
+        <StackPanel DockPanel.Dock="Left" Spacing="2">
+          <TextBlock Text="Dashboard" Classes="title"/>
+          <TextBlock Text="Overview of your local finances, budgets &amp; cashflow" Classes="subtitle"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Border Background="{DynamicResource CardBgBrush}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="4,2">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Content="&lt;" Background="Transparent" Padding="8,5" Click="BtnPrevMonth_Click"/>
+              <TextBlock x:Name="LblMonth" Text="December 2026" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="120" TextAlignment="Center"/>
+              <Button Content="&gt;" Background="Transparent" Padding="8,5" Click="BtnNextMonth_Click"/>
+            </StackPanel>
+          </Border>
+          <Button Content="Refresh" Classes="secondary" Click="BtnRefresh_Click"/>
+          <Button Content="+ Add Transaction" Classes="primary" Click="BtnAddTransaction_Click"/>
         </StackPanel>
       </DockPanel>
 
       <!-- 4 KPI Cards -->
       <Grid ColumnDefinitions="*,*,*,*">
-        <Border Grid.Column="0" Classes="card" Margin="0,0,12,0">
+        <Border Grid.Column="0" Classes="card" Margin="0,0,14,0">
           <StackPanel Spacing="6">
-            <TextBlock Text="Total Balance" Classes="muted"/>
-            <TextBlock x:Name="LblBalanceValue" Text="$0.00" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="NET BALANCE (USD)" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblBalanceValue" Text="$0.00" FontSize="26" FontWeight="Bold"/>
+            <TextBlock x:Name="LblBalanceSub" Text="Across 0 active accounts" Classes="muted"/>
           </StackPanel>
         </Border>
-        <Border Grid.Column="1" Classes="card" Margin="0,0,12,0">
+        <Border Grid.Column="1" Classes="card" Margin="0,0,14,0">
           <StackPanel Spacing="6">
-            <TextBlock Text="Monthly Income" Classes="muted"/>
-            <TextBlock x:Name="LblIncomeValue" Text="$0.00" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource IncomeBrush}"/>
+            <TextBlock Text="MONTHLY INCOME" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblIncomeValue" Text="$0.00" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource IncomeBrush}"/>
+            <TextBlock Text="Selected month total" Classes="muted"/>
           </StackPanel>
         </Border>
-        <Border Grid.Column="2" Classes="card" Margin="0,0,12,0">
+        <Border Grid.Column="2" Classes="card" Margin="0,0,14,0">
           <StackPanel Spacing="6">
-            <TextBlock Text="Monthly Expense" Classes="muted"/>
-            <TextBlock x:Name="LblExpenseValue" Text="$0.00" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ExpenseBrush}"/>
+            <TextBlock Text="MONTHLY EXPENSE" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblExpenseValue" Text="$0.00" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource ExpenseBrush}"/>
+            <TextBlock Text="Selected month total" Classes="muted"/>
           </StackPanel>
         </Border>
         <Border Grid.Column="3" Classes="card">
           <StackPanel Spacing="6">
-            <TextBlock Text="Net Cashflow" Classes="muted"/>
-            <TextBlock x:Name="LblNetValue" Text="+$0.00" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="MONTHLY CASHFLOW" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblNetValue" Text="+$0.00" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource IncomeBrush}"/>
+            <TextBlock x:Name="LblSavingsRate" Text="0% savings rate" Classes="muted"/>
           </StackPanel>
         </Border>
       </Grid>
 
-      <!-- Summary Row -->
-      <Grid ColumnDefinitions="*,*,*">
-        <Border Grid.Column="0" Classes="card" Margin="0,0,12,0">
-          <TextBlock x:Name="LblGoalsSummary" Text="Savings Goals:" TextWrapping="Wrap"/>
-        </Border>
-        <Border Grid.Column="1" Classes="card" Margin="0,0,12,0">
-          <TextBlock x:Name="LblDebtsSummary" Text="Debts:" TextWrapping="Wrap"/>
-        </Border>
-        <Border Grid.Column="2" Classes="card" Margin="0,0,12,0">
-          <TextBlock x:Name="LblAlertStatus" Text="All budgets within limit" TextWrapping="Wrap" VerticalAlignment="Center"/>
-        </Border>
-      </Grid>
-
       <!-- Charts Row -->
-      <Grid ColumnDefinitions="*,*">
-        <Border Grid.Column="0" Classes="card" Height="250" Margin="0,0,12,0">
+      <Grid ColumnDefinitions="1.5*,1*">
+        <Border Grid.Column="0" Classes="card" Height="270" Margin="0,0,14,0">
           <DockPanel>
-            <TextBlock Text="6-Month Cashflow (Income vs Expense)" Classes="section" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <TextBlock Text="6-Month Cashflow" Classes="section" DockPanel.Dock="Left"/>
+              <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource IncomeBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Income" Classes="muted"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource ExpenseBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Expense" Classes="muted"/>
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
             <views:CashflowChartControl x:Name="BarChart"/>
           </DockPanel>
         </Border>
-        <Border Grid.Column="1" Classes="card" Height="250">
+
+        <Border Grid.Column="1" Classes="card" Height="270">
           <DockPanel>
-            <TextBlock Text="Expense Breakdown by Category" Classes="section" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <TextBlock Text="Spending by Category" Classes="section" DockPanel.Dock="Left"/>
+              <TextBlock x:Name="LblChartMonth" Text="Dec 2026" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
             <views:DonutChartControl x:Name="DonutChart"/>
           </DockPanel>
         </Border>
       </Grid>
 
-      <!-- Accounts Table -->
-      <Border Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Text="Accounts Overview" Classes="section"/>
-          <DataGrid x:Name="GridAccounts" Height="210" AutoGenerateColumns="True"/>
+      <!-- Bottom Row -->
+      <Grid ColumnDefinitions="1.5*,1*">
+        <!-- Accounts & Wallets Table -->
+        <Border Grid.Column="0" Classes="card" Margin="0,0,14,0">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <TextBlock Text="Accounts &amp; Wallets" Classes="section" DockPanel.Dock="Left"/>
+              <Button Content="Manage Accounts →"
+                      Background="Transparent"
+                      Foreground="{DynamicResource AccentBrush}"
+                      FontWeight="SemiBold"
+                      Padding="0"
+                      HorizontalAlignment="Right"
+                      Click="BtnManageAccounts_Click"/>
+            </DockPanel>
+            <DataGrid x:Name="GridAccounts" Height="220" AutoGenerateColumns="True"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Right Column: Savings Goals + Budget Alerts & Debts -->
+        <StackPanel Grid.Column="1" Spacing="14">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <DockPanel>
+                <TextBlock Text="Savings Goals" Classes="section" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="LblGoalsTotal" Text="$0 / $0" FontWeight="SemiBold" Foreground="{DynamicResource IncomeBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </DockPanel>
+              <ItemsControl x:Name="GoalsList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Spacing="4" Margin="0,4">
+                      <DockPanel>
+                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Medium" DockPanel.Dock="Left"/>
+                        <TextBlock Text="{Binding PercentText}" FontSize="12" Classes="muted" HorizontalAlignment="Right"/>
+                      </DockPanel>
+                      <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" Foreground="{DynamicResource IncomeBrush}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="LblNoGoals" Text="No savings goals yet." Classes="muted" IsVisible="False"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Budget Alerts &amp; Debts" Classes="section"/>
+              <Border x:Name="AlertBanner" Background="{DynamicResource WarningSoftBrush}" CornerRadius="8" Padding="10,8">
+                <TextBlock x:Name="LblAlertStatus" Text="All budgets within limit" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"/>
+              </Border>
+              <Grid ColumnDefinitions="*,*">
+                <Border Grid.Column="0" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,8,0">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="YOU OWE" Classes="kpiLabel"/>
+                    <TextBlock x:Name="LblOwedByMe" Text="$0.00" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ExpenseBrush}"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="OWED TO YOU" Classes="kpiLabel"/>
+                    <TextBlock x:Name="LblOwedToMe" Text="$0.00" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource IncomeBrush}"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </StackPanel>
+          </Border>
         </StackPanel>
-      </Border>
+      </Grid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

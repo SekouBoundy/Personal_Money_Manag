@@ -18,8 +18,8 @@ public partial class MainWindow : Window
 
         _pages = new Dictionary<string, UserControl>
         {
-            ["Dashboard"] = new DashboardView(),
-            ["Accounts"] = new AccountsView(),
+            ["Dashboard"] = new DashboardView(Navigate),
+            ["Accounts"] = new AccountsView(Navigate),
             ["Transactions"] = new TransactionsView(),
             ["Budgets"] = new BudgetsView(),
             ["Recurring"] = new RecurringView(),
@@ -57,7 +57,7 @@ public partial class MainWindow : Window
             Navigate(key);
     }
 
-    private async void Navigate(string key)
+    public async void Navigate(string key)
     {
         if (!_pages.TryGetValue(key, out var control)) return;
         _activeKey = key;
@@ -77,11 +77,13 @@ public partial class MainWindow : Window
             {
                 btn.Background = new SolidColorBrush(p.Accent);
                 btn.Foreground = Brushes.White;
+                btn.FontWeight = FontWeight.SemiBold;
             }
             else
             {
                 btn.Background = Brushes.Transparent;
-                btn.Foreground = new SolidColorBrush(p.TextSecondary);
+                btn.Foreground = new SolidColorBrush(p.TextPrimary);
+                btn.FontWeight = FontWeight.Normal;
             }
         }
     }
