@@ -16,8 +16,6 @@ public partial class DashboardView : UserControl, IAsyncLoadable
     private readonly Action<string> _navigate;
     private DateTime _selectedMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private List<MonthlyCashflowDto> _cashflow = new();
-    private List<CategorySliceDto> _slices = new();
-    private string _baseSymbol = "$";
 
     public DashboardView() : this(_ => { }) { }
 
@@ -29,66 +27,80 @@ public partial class DashboardView : UserControl, IAsyncLoadable
 
     public async Task LoadDataAsync()
     {
-        LblMonth.Text = _selectedMonth.ToString("MMMM yyyy");
-        LblChartMonth.Text = _selectedMonth.ToString("MMM yyyy");
+        var company = AppServices.Workspace.Company;
+        var cfg = AppServices.Workspace.Config;
+        var p = AppServices.Theme.Palette;
+
+        LblMonth.Text = _selectedMonth.ToString("MMM yyyy");
+        LblSubheader.Text = $"{_selectedMonth:MMMM yyyy} • {company.BusinessType} Preset (Customizable)";
+        LblRevHeader.Text = $"REVENUE ({_selectedMonth:MMM})".ToUpperInvariant();
+        LblOpexHeader.Text = $"OPEX ({_selectedMonth:MMM})".ToUpperInvariant();
+
+        OverdueCard.IsVisible = cfg.ShowOverdueAlertsCard;
+        TaxCard.IsVisible = cfg.ShowTaxVatCard;
 
         var summary = await AppServices.Finance.GetDashboardSummaryAsync(_selectedMonth.Year, _selectedMonth.Month);
-        _baseSymbol = summary.BaseCurrencySymbol;
-        var sym = _baseSymbol;
+        var sym = summary.BaseCurrencySymbol;
 
         LblBalanceValue.Text = $"{sym}{summary.TotalBalance:N2}";
         LblIncomeValue.Text = $"{sym}{summary.MonthlyIncome:N2}";
         LblExpenseValue.Text = $"{sym}{summary.MonthlyExpense:N2}";
         LblNetValue.Text = $"{(summary.MonthlyNet >= 0 ? "+" : "-")}{sym}{Math.Abs(summary.MonthlyNet):N2}";
-        var p = AppServices.Theme.Palette;
         LblNetValue.Foreground = new SolidColorBrush(summary.MonthlyNet >= 0 ? p.Income : p.Expense);
 
-        var savingsRate = summary.MonthlyIncome > 0
-            ? Math.Max(0, (double)(summary.MonthlyNet / summary.MonthlyIncome) * 100.0)
+        var margin = summary.MonthlyIncome > 0
+            ? (double)(summary.MonthlyNet / summary.MonthlyIncome) * 100.0
             : 0;
-        LblSavingsRate.Text = $"{savingsRate:0.0}% savings rate";
-
-        LblGoalsTotal.Text = $"{sym}{summary.TotalSavingsGoalsCurrent:N0} / {sym}{summary.TotalSavingsGoalsTarget:N0}";
-        LblOwedByMe.Text = $"{sym}{summary.TotalOwedByMe:N2}";
-        LblOwedToMe.Text = $"{sym}{summary.TotalOwedToMe:N2}";
-
-        LblAlertStatus.Text = summary.ActiveBudgetAlerts > 0
-            ? $"{summary.ActiveBudgetAlerts} budget alert(s) need attention"
-            : "All budgets within limit";
-        AlertBanner.Background = new SolidColorBrush(summary.ActiveBudgetAlerts > 0 ? p.WarningSoft : p.IncomeSoft);
-        LblAlertStatus.Foreground = new SolidColorBrush(summary.ActiveBudgetAlerts > 0 ? p.Warning : p.Income);
-
-        _cashflow = await AppServices.Finance.GetMonthlyCashflowAsync(6);
-        _slices = await AppServices.Finance.GetCategoryBreakdownAsync(_selectedMonth.Year, _selectedMonth.Month);
+        LblMarginSub.Text = $"{margin:0.1}% Margin";
 
         var accounts = await AppServices.Finance.GetAccountsWithBalancesAsync();
-        LblBalanceSub.Text = $"Across {accounts.Count} active account(s)";
-        GridAccounts.ItemsSource = accounts.Select(a => new
-        {
-            ACCOUNT = a.Account.Name,
-            TYPE = a.Account.Type,
-            BALANCE = $"{a.Balance:N2} {a.Account.CurrencyCode}",
-            IN_USD = $"${a.BalanceInBase:N2}"
-        }).ToList();
+        LblBalanceSub.Text = $"{accounts.Count} Business Account(s)";
+
+        _cashflow = await AppServices.Finance.GetMonthlyCashflowAsync(6);
+        BarChart.SetData(_cashflow);
+
+        // Tax / VAT estimate
+        var vatRate = company.DefaultTaxRate;
+        var estVat = summary.MonthlyIncome * (vatRate / 100m);
+        LblVatLabel.Text = $"Estimated VAT Payable ({vatRate:0.#}%)";
+        LblVatAmount.Text = $"{sym}{estVat:N2}";
 
         await using var db = AppDbContext.Create();
-        var goals = await db.SavingsGoals.OrderBy(g => g.IsCompleted).ThenBy(g => g.Name).Take(3).ToListAsync();
-        GoalsList.ItemsSource = goals.Select(g =>
+        var nextExpense = await db.RecurringTransactions
+            .Where(r => r.IsActive && r.Type == "Expense")
+            .OrderBy(r => r.NextDueDate)
+            .FirstOrDefaultAsync();
+        LblNextPayroll.Text = nextExpense is not null
+            ? $"{nextExpense.Title}: {nextExpense.Amount:N2} {nextExpense.CurrencyCode}"
+            : "No active recurring OPEX";
+
+        var invoices = await db.Invoices
+            .Where(i => i.Direction == "Receivable" && i.Status != "Paid")
+            .OrderBy(i => i.DueDate)
+            .Take(3)
+            .ToListAsync();
+
+        OverdueList.ItemsSource = invoices.Select(inv =>
         {
-            var pct = g.TargetAmount > 0 ? Math.Clamp((double)(g.CurrentAmount / g.TargetAmount) * 100.0, 0, 100) : 0;
-            return new { g.Name, Percent = pct, PercentText = $"{pct:0}%" };
+            var isOverdue = inv.Status == "Overdue" || inv.DueDate < DateTime.Today;
+            var days = (DateTime.Today - inv.DueDate).Days;
+            var sub = isOverdue
+                ? $"Overdue by {Math.Max(1, days)} day(s)"
+                : $"Due {inv.DueDate:MMM dd, yyyy}";
+            return new
+            {
+                Title = $"{inv.InvoiceNumber} • {inv.PartyName}",
+                Subtitle = sub,
+                AmountText = $"{sym}{inv.Amount:N2}",
+                BgBrush = new SolidColorBrush(isOverdue ? p.ExpenseSoft : p.WarningSoft),
+                BorderBrush = new SolidColorBrush(isOverdue ? p.Expense : p.Warning),
+                SubBrush = new SolidColorBrush(isOverdue ? p.Expense : p.Warning)
+            };
         }).ToList();
-        LblNoGoals.IsVisible = goals.Count == 0;
-
-        BarChart.SetData(_cashflow);
-        DonutChart.SetData(_slices, _baseSymbol);
+        LblNoOverdue.IsVisible = invoices.Count == 0;
     }
 
-    public void RedrawCharts()
-    {
-        BarChart.InvalidateVisual();
-        DonutChart.InvalidateVisual();
-    }
+    public void RedrawCharts() => BarChart.InvalidateVisual();
 
     private async void BtnPrevMonth_Click(object? sender, RoutedEventArgs e)
     {
@@ -102,7 +114,6 @@ public partial class DashboardView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
-    private async void BtnRefresh_Click(object? sender, RoutedEventArgs e) => await LoadDataAsync();
-    private void BtnAddTransaction_Click(object? sender, RoutedEventArgs e) => _navigate("Transactions");
-    private void BtnManageAccounts_Click(object? sender, RoutedEventArgs e) => _navigate("Accounts");
+    private void BtnCustomize_Click(object? sender, RoutedEventArgs e) => _navigate("Customize");
+    private void BtnNewInvoice_Click(object? sender, RoutedEventArgs e) => _navigate("Invoices");
 }

@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.InvoicesView">
+  <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" Spacing="16" Margin="0,0,0,16">
+      <!-- Header -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Spacing="2">
+          <TextBlock Text="Invoices &amp; Payables (A/R &amp; A/P)" Classes="title"/>
+          <TextBlock Text="Track unpaid client invoices and upcoming vendor bills" Classes="subtitle"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button Content="Mark Paid" Classes="success" Click="BtnMarkPaid_Click"/>
+          <Button Content="Delete" Classes="danger" Click="BtnDelete_Click"/>
+          <Button Content="+ Record Vendor Bill" Classes="secondary" Click="BtnNewBill_Click"/>
+          <Button Content="+ Create Client Invoice" Classes="primary" Click="BtnNewInvoice_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- 3 Summary KPIs -->
+      <Grid ColumnDefinitions="*,*,*">
+        <Border Grid.Column="0" Classes="card" Margin="0,0,14,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="ACCOUNTS RECEIVABLE (OWED TO YOU)" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblTotalAR" Text="$0.00" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource IncomeBrush}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card" BorderBrush="{DynamicResource ExpenseBrush}" Margin="0,0,14,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="OVERDUE RECEIVABLES" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblOverdueAR" Text="$0.00" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource ExpenseBrush}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="ACCOUNTS PAYABLE (YOU OWE)" Classes="kpiLabel"/>
+            <TextBlock x:Name="LblTotalAP" Text="$0.00" FontSize="24" FontWeight="Bold"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Collapsible Add Invoice/Bill Card -->
+      <Border x:Name="AddCard" Classes="card" IsVisible="False">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="LblFormTitle" Text="New Client Invoice" Classes="section"/>
+          <WrapPanel Orientation="Horizontal">
+            <TextBox x:Name="TxtNumber" Width="120" Watermark="INV-1050"/>
+            <ComboBox x:Name="CmbDirection" Width="130" SelectedIndex="0">
+              <ComboBoxItem Content="Receivable"/>
+              <ComboBoxItem Content="Payable"/>
+            </ComboBox>
+            <TextBox x:Name="TxtParty" Width="220" Watermark="Client or Vendor Name"/>
+            <TextBox x:Name="TxtAmount" Width="120" Watermark="Amount"/>
+            <ComboBox x:Name="CmbCurrency" Width="140" DisplayMemberBinding="{Binding DisplayLabel}"/>
+            <DatePicker x:Name="DtpDue"/>
+            <Button Content="Save" Classes="primary" Click="BtnSave_Click"/>
+          </WrapPanel>
+          <TextBlock x:Name="LblStatus" Classes="status"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card">
+      <DataGrid x:Name="GridInvoices" AutoGenerateColumns="True"/>
+    </Border>
+  </DockPanel>
+</UserControl>

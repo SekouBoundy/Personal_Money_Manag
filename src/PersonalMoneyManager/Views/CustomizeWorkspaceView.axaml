@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.CustomizeWorkspaceView">
+  <StackPanel Spacing="18">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Left" Spacing="2">
+        <TextBlock Text="Customize Workspace &amp; Adaptive UI" Classes="title"/>
+        <TextBlock Text="Tailor sidebar modules, dashboard widgets &amp; business preset anytime" Classes="subtitle"/>
+      </StackPanel>
+      <Button Content="Save Workspace Layout" Classes="primary" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnSave_Click"/>
+    </DockPanel>
+
+    <Grid ColumnDefinitions="*,*">
+      <!-- Left: Sidebar Modules -->
+      <Border Grid.Column="0" Classes="card" Margin="0,0,16,0">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Sidebar Modules (Show / Hide)" Classes="section"/>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="Invoices &amp; Client Receivables (A/R)" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwInvoicesAR" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="Vendor Bills &amp; Payables (A/P)" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwVendorBills" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="Inventory &amp; COGS Tracking" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwInventory" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="AI Financial Advisor Panel" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwAiAdvisor" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Right: Dashboard Widgets & Business Preset -->
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Dashboard Widgets &amp; Business Preset" Classes="section"/>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="ACTIVE BUSINESS PRESET" Classes="kpiLabel"/>
+            <ComboBox x:Name="CmbPreset" HorizontalAlignment="Stretch" SelectedIndex="2">
+              <ComboBoxItem Content="General"/>
+              <ComboBoxItem Content="Retail"/>
+              <ComboBoxItem Content="Agency"/>
+              <ComboBoxItem Content="Freelance"/>
+              <ComboBoxItem Content="Custom"/>
+            </ComboBox>
+          </StackPanel>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="Show Tax / VAT Reserve Card" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwTaxVat" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <DockPanel>
+              <TextBlock Text="Show Overdue Invoices Alert" FontWeight="Medium" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+              <ToggleSwitch x:Name="SwOverdue" HorizontalAlignment="Right" OnContent="ON" OffContent="OFF"/>
+            </DockPanel>
+          </Border>
+
+          <TextBlock x:Name="LblStatus" Classes="status"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>
