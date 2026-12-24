@@ -1,20 +1,23 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PersonalMoneyManager.App"
-             RequestedThemeVariant="Dark">
+             RequestedThemeVariant="Light">
   <Application.Resources>
-    <SolidColorBrush x:Key="AppBgBrush" Color="#0F172A"/>
-    <SolidColorBrush x:Key="SidebarBgBrush" Color="#111827"/>
-    <SolidColorBrush x:Key="CardBgBrush" Color="#1E293B"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="#334155"/>
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#6366F1"/>
-    <SolidColorBrush x:Key="IncomeBrush" Color="#10B981"/>
-    <SolidColorBrush x:Key="ExpenseBrush" Color="#F43F5E"/>
-    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
-    <SolidColorBrush x:Key="InputBgBrush" Color="#0F172A"/>
-    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
+    <SolidColorBrush x:Key="AppBgBrush" Color="#F4F7FB"/>
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CardBgBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#4F46E5"/>
+    <SolidColorBrush x:Key="IncomeBrush" Color="#059669"/>
+    <SolidColorBrush x:Key="IncomeSoftBrush" Color="#ECFDF5"/>
+    <SolidColorBrush x:Key="ExpenseBrush" Color="#E11D48"/>
+    <SolidColorBrush x:Key="ExpenseSoftBrush" Color="#FFF1F2"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#D97706"/>
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FEF3C7"/>
+    <SolidColorBrush x:Key="InputBgBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC2626"/>
   </Application.Resources>
 
   <Application.Styles>
@@ -31,18 +34,31 @@
       <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Padding" Value="16"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="BoxShadow" Value="0 2 8 0 #0A0F172A"/>
     </Style>
 
     <Style Selector="TextBlock.title">
-      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="FontSize" Value="22"/>
       <Setter Property="FontWeight" Value="Bold"/>
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
     </Style>
 
+    <Style Selector="TextBlock.subtitle">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.kpiLabel">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="0.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+    </Style>
+
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontSize" Value="15"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
     </Style>
@@ -60,16 +76,27 @@
     <Style Selector="Button.primary">
       <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
       <Setter Property="Foreground" Value="White"/>
-      <Setter Property="CornerRadius" Value="6"/>
-      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style Selector="Button.success">
+      <Setter Property="Background" Value="{DynamicResource IncomeBrush}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,8"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
     <Style Selector="Button.danger">
-      <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
-      <Setter Property="Foreground" Value="White"/>
-      <Setter Property="CornerRadius" Value="6"/>
-      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="Background" Value="{DynamicResource ExpenseSoftBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ExpenseBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource ExpenseBrush}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
     <Style Selector="Button.secondary">
@@ -77,8 +104,9 @@
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-      <Setter Property="CornerRadius" Value="6"/>
-      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="FontWeight" Value="Medium"/>
     </Style>
 
     <Style Selector="WrapPanel > :is(Control)">
@@ -90,6 +118,7 @@
       <Setter Property="RowBackground" Value="{DynamicResource CardBgBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="GridLinesVisibility" Value="Horizontal"/>
       <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrush}"/>
       <Setter Property="IsReadOnly" Value="True"/>
