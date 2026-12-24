@@ -6,8 +6,8 @@
       <!-- Header -->
       <DockPanel>
         <StackPanel DockPanel.Dock="Left" Spacing="2">
-          <TextBlock Text="Accounts &amp; Wallets" Classes="title"/>
-          <TextBlock Text="Manage bank accounts, cash wallets, cards &amp; savings" Classes="subtitle"/>
+          <TextBlock Text="Company Accounts" Classes="title"/>
+          <TextBlock Text="Manage operating bank accounts, payroll accounts &amp; reserves" Classes="subtitle"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
           <Button Content="Transfer Funds" Classes="secondary" Click="BtnTransfer_Click"/>

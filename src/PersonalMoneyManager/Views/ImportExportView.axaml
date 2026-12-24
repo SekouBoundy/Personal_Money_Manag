@@ -3,8 +3,8 @@
              x:Class="PersonalMoneyManager.Views.ImportExportView">
   <StackPanel Spacing="18">
     <StackPanel Spacing="2">
-      <TextBlock Text="Import &amp; Export Data" Classes="title"/>
-      <TextBlock Text="Portable CSV &amp; Excel (.xlsx) spreadsheets powered by ClosedXML" Classes="subtitle"/>
+      <TextBlock Text="Import &amp; P&amp;L Export" Classes="title"/>
+      <TextBlock Text="Bank/POS CSV import &amp; Excel (.xlsx) P&amp;L spreadsheets powered by ClosedXML" Classes="subtitle"/>
     </StackPanel>
 
     <Grid ColumnDefinitions="*,*">

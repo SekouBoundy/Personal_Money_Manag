@@ -5,8 +5,8 @@
     <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,14">
       <DockPanel>
         <StackPanel DockPanel.Dock="Left" Spacing="2">
-          <TextBlock Text="Categories" Classes="title"/>
-          <TextBlock Text="Organize income and expense categories with custom colors" Classes="subtitle"/>
+          <TextBlock Text="Chart of Accounts" Classes="title"/>
+          <TextBlock Text="Organize Revenue and OPEX / COGS categories with custom colors" Classes="subtitle"/>
         </StackPanel>
       </DockPanel>
 

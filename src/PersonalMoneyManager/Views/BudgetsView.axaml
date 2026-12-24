@@ -6,8 +6,8 @@
       <!-- Header -->
       <DockPanel>
         <StackPanel DockPanel.Dock="Left" Spacing="2">
-          <TextBlock Text="Monthly Budgets" Classes="title"/>
-          <TextBlock Text="Track monthly category limits &amp; threshold alerts" Classes="subtitle"/>
+          <TextBlock Text="Project &amp; Department Budgets" Classes="title"/>
+          <TextBlock Text="Track monthly OPEX limits &amp; threshold alerts" Classes="subtitle"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
           <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4,2">

@@ -6,8 +6,8 @@
       <!-- Header -->
       <DockPanel>
         <StackPanel DockPanel.Dock="Left" Spacing="2">
-          <TextBlock Text="Transactions" Classes="title"/>
-          <TextBlock Text="Search, filter &amp; manage income, expenses, and transfers" Classes="subtitle"/>
+          <TextBlock Text="Ledger &amp; Tax" Classes="title"/>
+          <TextBlock Text="Search, filter &amp; manage company revenue, OPEX, and transfers" Classes="subtitle"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
           <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
