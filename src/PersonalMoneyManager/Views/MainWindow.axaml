@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PersonalMoneyManager.Views.MainWindow"
+        Title="Personal Money Manager"
+        Width="1240" Height="780"
+        MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="225,*">
+    <!-- Sidebar -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource SidebarBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="14,18">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="6,0,6,18">
+          <TextBlock Text="Money Manager" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Offline-first Personal Finance" Classes="muted" FontSize="11"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+          <Button x:Name="BtnToggleTheme" Content="Switch to Light Mode" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="BtnToggleTheme_Click"/>
+          <Button x:Name="BtnLock" Content="Lock App" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="BtnLock_Click"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="4">
+            <Button x:Name="BtnNavDashboard" Content="Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Dashboard"/>
+            <Button x:Name="BtnNavAccounts" Content="Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Accounts"/>
+            <Button x:Name="BtnNavTransactions" Content="Transactions" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Transactions"/>
+            <Button x:Name="BtnNavBudgets" Content="Budgets" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Budgets"/>
+            <Button x:Name="BtnNavRecurring" Content="Recurring" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Recurring"/>
+            <Button x:Name="BtnNavGoals" Content="Goals &amp; Debts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="GoalsAndDebts"/>
+            <Button x:Name="BtnNavCategories" Content="Categories" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Categories"/>
+            <Button x:Name="BtnNavCurrencies" Content="Currencies" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Currencies"/>
+            <Button x:Name="BtnNavImportExport" Content="Import / Export" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="ImportExport"/>
+            <Button x:Name="BtnNavSettings" Content="Settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="6" Click="NavButton_Click" Tag="Settings"/>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content -->
+    <ContentControl x:Name="ContentHost" Grid.Column="1" Margin="20"/>
+  </Grid>
+</Window>

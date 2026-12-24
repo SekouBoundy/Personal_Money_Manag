@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PersonalMoneyManager.Views.LockWindow"
+        Title="Personal Money Manager - Unlock"
+        Width="420" Height="260"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False">
+  <Border Padding="28" Background="{DynamicResource AppBgBrush}">
+    <StackPanel Spacing="14" VerticalAlignment="Center">
+      <TextBlock Text="Unlock Personal Money Manager" Classes="title" FontSize="18"/>
+      <TextBlock Text="Enter your local PIN or password to continue." Classes="muted"/>
+      <TextBox x:Name="TxtPin" PasswordChar="•" Watermark="PIN or password" KeyDown="TxtPin_KeyDown"/>
+      <TextBlock x:Name="LblError" Foreground="{DynamicResource ExpenseBrush}" FontSize="12" TextWrapping="Wrap"/>
+      <Button Content="Unlock" Classes="primary" HorizontalAlignment="Right" Click="BtnUnlock_Click"/>
+    </StackPanel>
+  </Border>
+</Window>
