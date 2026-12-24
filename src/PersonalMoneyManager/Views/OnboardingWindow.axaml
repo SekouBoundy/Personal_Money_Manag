@@ -1,0 +1,93 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PersonalMoneyManager.Views.OnboardingWindow"
+        Title="BizFlow — Business Setup Wizard"
+        Width="820" Height="580"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False">
+  <Grid Background="{DynamicResource AppBgBrush}" Margin="28">
+    <Border Classes="card" Padding="28" CornerRadius="16" VerticalAlignment="Center" BoxShadow="0 8 24 0 #140F172A">
+      <StackPanel Spacing="18">
+        <!-- Header -->
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Left" Spacing="3">
+            <TextBlock Text="Set Up Your Business Workspace" FontSize="20" FontWeight="Bold"/>
+            <TextBlock Text="Tell us about your business — we'll tailor the UI, categories, and AI advisor for you." Classes="muted"/>
+          </StackPanel>
+          <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="12" Padding="12,5" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <TextBlock Text="Step 1 of 1 • Business Profile" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+          </Border>
+        </DockPanel>
+
+        <!-- 1. Business Type -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="1. What type of business do you run?" FontWeight="SemiBold" FontSize="13"/>
+          <Grid ColumnDefinitions="*,*,*,*">
+            <Button x:Name="BtnPresetGeneral" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12" Margin="0,0,10,0" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Tag="General" Click="BtnPreset_Click">
+              <StackPanel Spacing="2">
+                <TextBlock Text="General Business" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="Sales, OPEX &amp; Invoices" Classes="muted" FontSize="11"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="BtnPresetRetail" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12" Margin="0,0,10,0" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Tag="Retail" Click="BtnPreset_Click">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Retail / Store" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="POS, COGS &amp; Inventory" Classes="muted" FontSize="11"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="BtnPresetAgency" Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12" Margin="0,0,10,0" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Tag="Agency" Click="BtnPreset_Click">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Agency / Services" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="Retainers, A/R &amp; Projects" Classes="muted" FontSize="11"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="BtnPresetFreelance" Grid.Column="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12" CornerRadius="10" Background="{DynamicResource CardBgBrush}" BorderThickness="2" Tag="Freelance" Click="BtnPreset_Click">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Freelance / Solo" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Text="Invoices &amp; Tax Reserve" Classes="muted" FontSize="11"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+
+        <!-- Company Info -->
+        <Grid ColumnDefinitions="2*,1*,1*">
+          <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,12,0">
+            <TextBlock Text="COMPANY NAME" Classes="kpiLabel"/>
+            <TextBox x:Name="TxtCompanyName" Text="Acme Design Studio LLC"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="5" Margin="0,0,12,0">
+            <TextBlock Text="BASE CURRENCY" Classes="kpiLabel"/>
+            <ComboBox x:Name="CmbCurrency" HorizontalAlignment="Stretch" SelectedIndex="0">
+              <ComboBoxItem Content="USD"/>
+              <ComboBoxItem Content="TRY"/>
+              <ComboBoxItem Content="EUR"/>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="5">
+            <TextBlock Text="DEFAULT TAX / VAT %" Classes="kpiLabel"/>
+            <TextBox x:Name="TxtTaxRate" Text="20"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- 2. Modules -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="2. Modules to show in your UI (fully customizable later)" FontWeight="SemiBold" FontSize="13"/>
+          <WrapPanel Orientation="Horizontal">
+            <ToggleButton x:Name="TglInvoicesAR" Content="Invoices &amp; Client A/R" IsChecked="True" Padding="12,7" CornerRadius="8"/>
+            <ToggleButton x:Name="TglVendorBills" Content="Vendor Bills (A/P)" IsChecked="True" Padding="12,7" CornerRadius="8"/>
+            <ToggleButton x:Name="TglAiAdvisor" Content="AI Financial Advisor" IsChecked="True" Padding="12,7" CornerRadius="8"/>
+            <ToggleButton x:Name="TglTaxVat" Content="Tax / VAT Reserve" IsChecked="True" Padding="12,7" CornerRadius="8"/>
+            <ToggleButton x:Name="TglInventory" Content="Inventory / COGS" IsChecked="False" Padding="12,7" CornerRadius="8"/>
+          </WrapPanel>
+        </StackPanel>
+
+        <!-- Footer -->
+        <DockPanel Margin="0,6,0,0">
+          <TextBlock Text="You can change presets or toggle any module later in Customize UI." Classes="muted" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+          <Button Content="Launch My Workspace →" Classes="primary" HorizontalAlignment="Right" Padding="18,10" Click="BtnLaunch_Click"/>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

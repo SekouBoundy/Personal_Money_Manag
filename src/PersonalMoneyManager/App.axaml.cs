@@ -20,27 +20,40 @@ public partial class App : Application
         {
             DatabaseInitializer.InitializeAsync().GetAwaiter().GetResult();
             AppServices.Theme.LoadAsync().GetAwaiter().GetResult();
+            AppServices.Workspace.LoadAsync().GetAwaiter().GetResult();
             AppServices.Recurring.ProcessDueRecurringAsync().GetAwaiter().GetResult();
 
-            var lockEnabled = AppServices.Security.IsLockEnabledAsync().GetAwaiter().GetResult();
-            if (lockEnabled)
-            {
-                var lockWindow = new LockWindow();
-                lockWindow.Unlocked += () =>
-                {
-                    var main = new MainWindow();
-                    desktop.MainWindow = main;
-                    main.Show();
-                    lockWindow.Close();
-                };
-                desktop.MainWindow = lockWindow;
-            }
-            else
-            {
-                desktop.MainWindow = new MainWindow();
-            }
+            ShowLogin(desktop);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    public static void ShowLogin(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        var login = new LoginWindow();
+        login.SignedIn += () =>
+        {
+            var main = new MainWindow();
+            desktop.MainWindow = main;
+            main.Show();
+            login.Close();
+        };
+        login.OpenOnboarding += () =>
+        {
+            var wizard = new OnboardingWindow();
+            wizard.Completed += () =>
+            {
+                var main = new MainWindow();
+                desktop.MainWindow = main;
+                main.Show();
+                wizard.Close();
+            };
+            desktop.MainWindow = wizard;
+            wizard.Show();
+            login.Close();
+        };
+        desktop.MainWindow = login;
+        login.Show();
     }
 }

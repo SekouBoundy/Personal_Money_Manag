@@ -1,12 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PersonalMoneyManager.Views.MainWindow"
-        Title="Personal Money Manager"
-        Width="1360" Height="860"
-        MinWidth="1024" MinHeight="680"
+        Title="BizFlow Money Manager"
+        Width="1440" Height="900"
+        MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen">
-  <Grid ColumnDefinitions="235,*">
-    <!-- Sidebar -->
+  <Grid ColumnDefinitions="230,*,Auto">
+    <!-- Left Sidebar -->
     <Border Grid.Column="0"
             Background="{DynamicResource SidebarBgBrush}"
             BorderBrush="{DynamicResource BorderBrush}"
@@ -16,42 +16,111 @@
         <!-- Brand Header -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="4,0,4,20">
           <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentBrush}">
-            <TextBlock Text="💳" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+            <TextBlock Text="🏢" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
           </Border>
           <StackPanel VerticalAlignment="Center" Spacing="1">
-            <TextBlock Text="Money Manager" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Local • USD / TRY" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBlock x:Name="LblCompanyName" Text="Acme Studio" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="LblCompanySub" Text="Agency Preset • USD" FontSize="11" Foreground="{DynamicResource AccentBrush}" FontWeight="Medium"/>
           </StackPanel>
         </StackPanel>
 
-        <!-- Bottom Actions -->
+        <!-- Bottom Status & Actions -->
         <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,14,0,0">
-          <Button x:Name="BtnToggleTheme" Content="Switch to Dark Mode" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnToggleTheme_Click"/>
-          <Button x:Name="BtnLock" Content="Lock App" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnLock_Click"/>
+          <Border Background="{DynamicResource IncomeSoftBrush}" CornerRadius="8" Padding="10,7">
+            <TextBlock Text="● Local SQLite Synced" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource IncomeBrush}"/>
+          </Border>
+          <Button x:Name="BtnToggleTheme" Content="Switch to Dark Mode" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,8" Click="BtnToggleTheme_Click"/>
+          <Button Content="Sign Out" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,8" Click="BtnSignOut_Click"/>
         </StackPanel>
 
         <!-- Navigation -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Spacing="3">
-            <Button x:Name="BtnNavDashboard" Content="Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Dashboard"/>
-            <Button x:Name="BtnNavAccounts" Content="Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Accounts"/>
-            <Button x:Name="BtnNavTransactions" Content="Transactions" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Transactions"/>
-            <Button x:Name="BtnNavBudgets" Content="Budgets" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Budgets"/>
-            <Button x:Name="BtnNavRecurring" Content="Recurring" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Recurring"/>
-            <Button x:Name="BtnNavGoals" Content="Goals &amp; Debts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="GoalsAndDebts"/>
+            <Button x:Name="BtnNavDashboard" Content="Executive Dashboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Dashboard"/>
+            <Button x:Name="BtnNavAccounts" Content="Company Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Accounts"/>
+            <Button x:Name="BtnNavTransactions" Content="Ledger &amp; Tax" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Transactions"/>
+            <Button x:Name="BtnNavInvoices" Content="Invoices (A/R &amp; A/P)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Invoices"/>
+            <Button x:Name="BtnNavBudgets" Content="Project Budgets" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Budgets"/>
+            <Button x:Name="BtnNavRecurring" Content="Recurring Retainers" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Recurring"/>
 
             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="6,10"/>
 
-            <Button x:Name="BtnNavCategories" Content="Categories" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Categories"/>
-            <Button x:Name="BtnNavCurrencies" Content="Currencies (USD/TRY)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Currencies"/>
-            <Button x:Name="BtnNavImportExport" Content="Import / Export" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="ImportExport"/>
-            <Button x:Name="BtnNavSettings" Content="Settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,10" CornerRadius="8" Click="NavButton_Click" Tag="Settings"/>
+            <Button x:Name="BtnNavCategories" Content="Chart of Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Categories"/>
+            <Button x:Name="BtnNavCurrencies" Content="Currencies (USD/TRY)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Currencies"/>
+            <Button x:Name="BtnNavImportExport" Content="Import &amp; P&amp;L Export" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="ImportExport"/>
+            <Button x:Name="BtnNavCustomize" Content="Customize UI" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Customize"/>
+            <Button x:Name="BtnNavSettings" Content="Settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9" CornerRadius="8" Click="NavButton_Click" Tag="Settings"/>
           </StackPanel>
         </ScrollViewer>
       </DockPanel>
     </Border>
 
     <!-- Main Content -->
-    <ContentControl x:Name="ContentHost" Grid.Column="1" Margin="26,22"/>
+    <ContentControl x:Name="ContentHost" Grid.Column="1" Margin="24,20"/>
+
+    <!-- Right Docked AI Financial Advisor Panel -->
+    <Border x:Name="AiPanel"
+            Grid.Column="2"
+            Width="300"
+            Background="{DynamicResource SidebarBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1,0,0,0"
+            Padding="14,18">
+      <DockPanel LastChildFill="True">
+        <!-- AI Header -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,14">
+          <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource AccentBrush}">
+            <TextBlock Text="✨" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="AI Financial Advisor" FontSize="13" FontWeight="Bold"/>
+            <TextBlock Text="● Connected to Live DB Records" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource IncomeBrush}"/>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Bottom Quick Prompts & Input -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+          <WrapPanel Orientation="Horizontal">
+            <Button Content="Cash runway?" Padding="10,5" FontSize="11" Classes="secondary" Click="BtnQuickPrompt_Click"/>
+            <Button Content="Cut top expenses" Padding="10,5" FontSize="11" Classes="secondary" Click="BtnQuickPrompt_Click"/>
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="TxtAiInput" Grid.Column="0" Watermark="Describe a problem or ask..." Margin="0,0,6,0" KeyDown="TxtAiInput_KeyDown"/>
+            <Button Grid.Column="1" Content="Ask" Classes="primary" Padding="12,7" Click="BtnAskAi_Click"/>
+          </Grid>
+        </StackPanel>
+
+        <!-- Chat Messages -->
+        <ScrollViewer x:Name="AiChatScroll" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="AiMessagesList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Background="{Binding BubbleBg}"
+                        BorderBrush="{Binding BubbleBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12"
+                        Margin="0,0,0,10">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding Header}" FontSize="10" FontWeight="Bold" Foreground="{Binding HeaderBrush}" IsVisible="{Binding HasHeader}"/>
+                    <TextBlock Text="{Binding Content}" FontSize="12" Foreground="{Binding TextBrush}" TextWrapping="Wrap"/>
+                    <Button Content="{Binding ActionLabel}"
+                            IsVisible="{Binding HasAction}"
+                            Tag="{Binding ActionTarget}"
+                            Background="Transparent"
+                            Foreground="{DynamicResource AccentBrush}"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Padding="0"
+                            HorizontalAlignment="Left"
+                            Click="BtnAiAction_Click"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
   </Grid>
 </Window>
