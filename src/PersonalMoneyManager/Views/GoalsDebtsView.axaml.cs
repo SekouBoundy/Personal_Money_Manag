@@ -4,9 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Microsoft.EntityFrameworkCore;
 using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Models;
+using PersonalMoneyManager.Services;
 
 namespace PersonalMoneyManager.Views;
 
@@ -29,25 +31,35 @@ public partial class GoalsDebtsView : UserControl, IAsyncLoadable
             if (CmbDebtCur.SelectedIndex < 0) CmbDebtCur.SelectedIndex = 0;
         }
 
+        var p = AppServices.Theme.Palette;
+
         _goals = await db.SavingsGoals.OrderBy(g => g.IsCompleted).ThenBy(g => g.Name).ToListAsync();
-        GridGoals.ItemsSource = _goals.Select(g => new
+        GoalsList.ItemsSource = _goals.Select(g =>
         {
-            g.Name,
-            Saved = $"{g.CurrentAmount:N2} {g.CurrencyCode}",
-            Target = $"{g.TargetAmount:N2} {g.CurrencyCode}",
-            Progress = g.TargetAmount > 0 ? $"{(double)(g.CurrentAmount / g.TargetAmount) * 100:0}%" : "0%",
-            Status = g.IsCompleted ? "Completed" : "Active"
+            var pct = g.TargetAmount > 0 ? (double)(g.CurrentAmount / g.TargetAmount) * 100.0 : 0;
+            return new
+            {
+                g.Id,
+                g.Name,
+                AmountText = $"{g.CurrentAmount:N0} / {g.TargetAmount:N0} {g.CurrencyCode} ({pct:0}%)",
+                PercentClamped = Math.Clamp(pct, 0, 100)
+            };
         }).ToList();
 
         _debts = await db.Debts.OrderBy(d => d.IsSettled).ThenBy(d => d.PersonName).ToListAsync();
-        GridDebts.ItemsSource = _debts.Select(d => new
+        DebtsList.ItemsSource = _debts.Select(d =>
         {
-            d.PersonName,
-            d.Direction,
-            Paid = $"{d.PaidAmount:N2} {d.CurrencyCode}",
-            Total = $"{d.TotalAmount:N2} {d.CurrencyCode}",
-            Remaining = $"{Math.Max(0, d.TotalAmount - d.PaidAmount):N2} {d.CurrencyCode}",
-            Status = d.IsSettled ? "Settled" : "Open"
+            var remaining = Math.Max(0, d.TotalAmount - d.PaidAmount);
+            var isOwedToMe = d.Direction == "OwedToMe";
+            var sign = isOwedToMe ? "+" : "-";
+            return new
+            {
+                d.Id,
+                Title = $"{d.PersonName} ({(isOwedToMe ? "Lent" : "Owed")})",
+                Subtitle = $"Paid {d.PaidAmount:N2} of {d.TotalAmount:N2} {d.CurrencyCode} • {(d.IsSettled ? "Settled" : "Open")}",
+                RemainingText = $"{sign}{remaining:N2} {d.CurrencyCode}",
+                AmountBrush = new SolidColorBrush(isOwedToMe ? p.Income : p.Expense)
+            };
         }).ToList();
     }
 
@@ -78,13 +90,17 @@ public partial class GoalsDebtsView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
-    private async void BtnContribute_Click(object? sender, RoutedEventArgs e)
+    private async void BtnContributeItem_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridGoals.SelectedIndex;
-        if (idx < 0 || idx >= _goals.Count || !decimal.TryParse(TxtQuickAmount.Text, out var amt) || amt <= 0) return;
+        if (sender is not Button { Tag: int id }) return;
+        if (!decimal.TryParse(TxtQuickAmount.Text, out var amt) || amt <= 0)
+        {
+            LblStatus.Text = "Enter a positive Quick Contribution amount at the top right.";
+            return;
+        }
 
         await using var db = AppDbContext.Create();
-        var entity = await db.SavingsGoals.FindAsync(_goals[idx].Id);
+        var entity = await db.SavingsGoals.FindAsync(id);
         if (entity is not null)
         {
             entity.CurrentAmount += amt;
@@ -95,13 +111,11 @@ public partial class GoalsDebtsView : UserControl, IAsyncLoadable
         }
     }
 
-    private async void BtnDeleteGoal_Click(object? sender, RoutedEventArgs e)
+    private async void BtnDeleteGoalItem_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridGoals.SelectedIndex;
-        if (idx < 0 || idx >= _goals.Count) return;
-
+        if (sender is not Button { Tag: int id }) return;
         await using var db = AppDbContext.Create();
-        var entity = await db.SavingsGoals.FindAsync(_goals[idx].Id);
+        var entity = await db.SavingsGoals.FindAsync(id);
         if (entity is not null) { db.SavingsGoals.Remove(entity); await db.SaveChangesAsync(); await LoadDataAsync(); }
     }
 
@@ -130,13 +144,17 @@ public partial class GoalsDebtsView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
-    private async void BtnPayDebt_Click(object? sender, RoutedEventArgs e)
+    private async void BtnPayDebtItem_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridDebts.SelectedIndex;
-        if (idx < 0 || idx >= _debts.Count || !decimal.TryParse(TxtQuickAmount.Text, out var amt) || amt <= 0) return;
+        if (sender is not Button { Tag: int id }) return;
+        if (!decimal.TryParse(TxtQuickAmount.Text, out var amt) || amt <= 0)
+        {
+            LblStatus.Text = "Enter a positive Quick Payment amount at the top right.";
+            return;
+        }
 
         await using var db = AppDbContext.Create();
-        var entity = await db.Debts.FindAsync(_debts[idx].Id);
+        var entity = await db.Debts.FindAsync(id);
         if (entity is not null)
         {
             entity.PaidAmount = Math.Min(entity.TotalAmount, entity.PaidAmount + amt);
@@ -147,13 +165,11 @@ public partial class GoalsDebtsView : UserControl, IAsyncLoadable
         }
     }
 
-    private async void BtnDeleteDebt_Click(object? sender, RoutedEventArgs e)
+    private async void BtnDeleteDebtItem_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridDebts.SelectedIndex;
-        if (idx < 0 || idx >= _debts.Count) return;
-
+        if (sender is not Button { Tag: int id }) return;
         await using var db = AppDbContext.Create();
-        var entity = await db.Debts.FindAsync(_debts[idx].Id);
+        var entity = await db.Debts.FindAsync(id);
         if (entity is not null) { db.Debts.Remove(entity); await db.SaveChangesAsync(); await LoadDataAsync(); }
     }
 }

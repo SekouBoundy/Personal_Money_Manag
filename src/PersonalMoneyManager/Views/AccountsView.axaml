@@ -1,32 +1,83 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PersonalMoneyManager.Views.AccountsView">
-  <DockPanel LastChildFill="True">
-    <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,14">
-      <TextBlock Text="Accounts &amp; Wallets" Classes="title"/>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="18">
+      <!-- Header -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Spacing="2">
+          <TextBlock Text="Accounts &amp; Wallets" Classes="title"/>
+          <TextBlock Text="Manage bank accounts, cash wallets, cards &amp; savings" Classes="subtitle"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button Content="Transfer Funds" Classes="secondary" Click="BtnTransfer_Click"/>
+          <Button Content="+ Add Account" Classes="primary" Click="BtnFocusAdd_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Account Cards Grid -->
+      <ItemsControl x:Name="AccountsCards">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="2"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="card" Margin="0,0,14,14">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                  <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                    <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3">
+                      <TextBlock Text="{Binding TypeUpper}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <Button Content="Delete" Padding="8,3" FontSize="11" Classes="danger" Tag="{Binding Id}" Click="BtnDeleteCard_Click"/>
+                  </StackPanel>
+                </DockPanel>
+                <TextBlock Text="{Binding BalanceFormatted}" FontSize="24" FontWeight="Bold" Foreground="{Binding BalanceBrush}"/>
+                <TextBlock Text="{Binding Subtitle}" Classes="muted"/>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock x:Name="LblEmpty" Text="No accounts yet. Add your first account below." Classes="muted" IsVisible="False"/>
+
+      <!-- Quick Add Account -->
       <Border Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Text="Add New Account" Classes="section"/>
-          <WrapPanel Orientation="Horizontal">
-            <TextBox x:Name="TxtName" Width="200" Watermark="Account name (e.g. Main Bank)"/>
-            <ComboBox x:Name="CmbType" Width="130" SelectedIndex="1">
-              <ComboBoxItem Content="Cash"/>
-              <ComboBoxItem Content="Bank"/>
-              <ComboBoxItem Content="Card"/>
-              <ComboBoxItem Content="Savings"/>
-            </ComboBox>
-            <ComboBox x:Name="CmbCurrency" Width="170" DisplayMemberBinding="{Binding DisplayLabel}"/>
-            <TextBox x:Name="TxtInitial" Width="120" Text="0" Watermark="Initial balance"/>
-            <Button Content="Add Account" Classes="primary" Click="BtnAdd_Click"/>
-            <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
-          </WrapPanel>
-          <TextBlock x:Name="LblStatus" Classes="status"/>
+        <StackPanel Spacing="12">
+          <TextBlock Text="Quick Add Account" Classes="section"/>
+          <Grid ColumnDefinitions="2*,1*,1*,1*">
+            <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,12,0">
+              <TextBlock Text="Account Name" Classes="muted"/>
+              <TextBox x:Name="TxtName" Watermark="e.g. Travel Wallet"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="5" Margin="0,0,12,0">
+              <TextBlock Text="Type" Classes="muted"/>
+              <ComboBox x:Name="CmbType" HorizontalAlignment="Stretch" SelectedIndex="1">
+                <ComboBoxItem Content="Cash"/>
+                <ComboBoxItem Content="Bank"/>
+                <ComboBoxItem Content="Card"/>
+                <ComboBoxItem Content="Savings"/>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="5" Margin="0,0,12,0">
+              <TextBlock Text="Currency" Classes="muted"/>
+              <ComboBox x:Name="CmbCurrency" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding DisplayLabel}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="5">
+              <TextBlock Text="Initial Balance" Classes="muted"/>
+              <TextBox x:Name="TxtInitial" Text="0.00"/>
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Content="Save Account" Classes="primary" Click="BtnAdd_Click"/>
+            <TextBlock x:Name="LblStatus" Classes="status" VerticalAlignment="Center"/>
+          </StackPanel>
         </StackPanel>
       </Border>
     </StackPanel>
-
-    <Border Classes="card">
-      <DataGrid x:Name="GridAccounts" AutoGenerateColumns="True"/>
-    </Border>
-  </DockPanel>
+  </ScrollViewer>
 </UserControl>

@@ -46,6 +46,12 @@ public partial class TransactionsView : UserControl, IAsyncLoadable
         await LoadGridOnlyAsync();
     }
 
+    private void BtnToggleAdd_Click(object? sender, RoutedEventArgs e)
+    {
+        AddCard.IsVisible = !AddCard.IsVisible;
+        if (AddCard.IsVisible) TxtAmount.Focus();
+    }
+
     private void CmbType_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (CmbCategory is null || CmbToAccount is null) return;
@@ -95,13 +101,12 @@ public partial class TransactionsView : UserControl, IAsyncLoadable
         _rows = await query.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).Take(250).ToListAsync();
         GridTx.ItemsSource = _rows.Select(t => new
         {
-            t.Id,
-            Date = t.Date.ToString("yyyy-MM-dd"),
-            t.Type,
-            Amount = $"{t.Amount:N2} {t.CurrencyCode}",
-            Account = t.Account?.Name ?? "",
-            Category = t.Type == "Transfer" ? $"-> {t.ToAccount?.Name}" : (t.Category?.Name ?? ""),
-            t.Description
+            DATE = t.Date.ToString("MMM dd, yyyy"),
+            TYPE = t.Type,
+            CATEGORY = t.Type == "Transfer" ? $"-> {t.ToAccount?.Name}" : (t.Category?.Name ?? ""),
+            ACCOUNT = t.Account?.Name ?? "",
+            NOTES = t.Description,
+            AMOUNT = $"{(t.Type == "Income" ? "+" : t.Type == "Expense" ? "-" : "")}{t.Amount:N2} {t.CurrencyCode}"
         }).ToList();
     }
 

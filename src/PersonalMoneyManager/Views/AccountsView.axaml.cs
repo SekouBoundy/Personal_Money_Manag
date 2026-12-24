@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Models;
 using PersonalMoneyManager.Services;
@@ -11,10 +13,14 @@ namespace PersonalMoneyManager.Views;
 
 public partial class AccountsView : UserControl, IAsyncLoadable
 {
+    private readonly Action<string> _navigate;
     private List<AccountBalanceDto> _rows = new();
 
-    public AccountsView()
+    public AccountsView() : this(_ => { }) { }
+
+    public AccountsView(Action<string> navigate)
     {
+        _navigate = navigate;
         InitializeComponent();
     }
 
@@ -26,16 +32,27 @@ public partial class AccountsView : UserControl, IAsyncLoadable
             CmbCurrency.SelectedIndex = 0;
 
         _rows = await AppServices.Finance.GetAccountsWithBalancesAsync();
-        GridAccounts.ItemsSource = _rows.Select(r => new
+        var p = AppServices.Theme.Palette;
+
+        AccountsCards.ItemsSource = _rows.Select(r =>
         {
-            r.Account.Id,
-            r.Account.Name,
-            r.Account.Type,
-            Currency = r.Account.CurrencyCode,
-            Balance = $"{r.Balance:N2}",
-            InUSD = $"${r.BalanceInBase:N2}"
+            var isSavings = r.Account.Type == "Savings";
+            return new
+            {
+                r.Account.Id,
+                r.Account.Name,
+                TypeUpper = r.Account.Type.ToUpperInvariant(),
+                BalanceFormatted = $"{r.Balance:N2} {r.Account.CurrencyCode}",
+                BalanceBrush = new SolidColorBrush(isSavings ? p.Income : p.TextPrimary),
+                Subtitle = $"Currency: {r.Account.CurrencyCode} • ≈ ${r.BalanceInBase:N2} USD"
+            };
         }).ToList();
+
+        LblEmpty.IsVisible = _rows.Count == 0;
     }
+
+    private void BtnTransfer_Click(object? sender, RoutedEventArgs e) => _navigate("Transactions");
+    private void BtnFocusAdd_Click(object? sender, RoutedEventArgs e) => TxtName.Focus();
 
     private async void BtnAdd_Click(object? sender, RoutedEventArgs e)
     {
@@ -59,17 +76,14 @@ public partial class AccountsView : UserControl, IAsyncLoadable
         await db.SaveChangesAsync();
 
         TxtName.Text = string.Empty;
-        TxtInitial.Text = "0";
+        TxtInitial.Text = "0.00";
         LblStatus.Text = "Account created.";
         await LoadDataAsync();
     }
 
-    private async void BtnDelete_Click(object? sender, RoutedEventArgs e)
+    private async void BtnDeleteCard_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridAccounts.SelectedIndex;
-        if (idx < 0 || idx >= _rows.Count) return;
-
-        var id = _rows[idx].Account.Id;
+        if (sender is not Button { Tag: int id }) return;
         await using var db = AppDbContext.Create();
         var entity = await db.Accounts.FindAsync(id);
         if (entity is not null)

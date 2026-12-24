@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Microsoft.EntityFrameworkCore;
 using PersonalMoneyManager.Data;
 using PersonalMoneyManager.Models;
@@ -31,15 +32,35 @@ public partial class BudgetsView : UserControl, IAsyncLoadable
         if (curs.Count > 0 && CmbCurrency.SelectedIndex < 0) CmbCurrency.SelectedIndex = 0;
 
         _rows = await AppServices.Finance.GetBudgetProgressAsync(_selectedMonth.Year, _selectedMonth.Month);
-        GridBudgets.ItemsSource = _rows.Select(b => new
+        var p = AppServices.Theme.Palette;
+
+        BudgetCards.ItemsSource = _rows.Select(b =>
         {
-            Category = b.Budget.Category?.Name ?? "",
-            Spent = $"{b.SpentInBudgetCurrency:N2} {b.Budget.CurrencyCode}",
-            Limit = $"{b.Budget.LimitAmount:N2} {b.Budget.CurrencyCode}",
-            Used = $"{b.PercentUsed:0.0}%",
-            AlertAt = $"{b.Budget.AlertThresholdPercent}%",
-            Status = b.IsExceeded ? "EXCEEDED" : b.IsWarning ? "WARNING" : "OK"
+            var status = b.IsExceeded ? "EXCEEDED" : b.IsWarning ? "WARNING" : "OK";
+            var statusColor = b.IsExceeded ? p.Expense : b.IsWarning ? p.Warning : p.Income;
+            var badgeBg = b.IsExceeded ? p.ExpenseSoft : b.IsWarning ? p.WarningSoft : p.IncomeSoft;
+            var cardBorder = b.IsExceeded ? p.Expense : b.IsWarning ? p.Warning : p.Border;
+            var diff = b.Budget.LimitAmount - b.SpentInBudgetCurrency;
+            var subText = diff >= 0
+                ? $"{b.PercentUsed:0}% used • {diff:N2} {b.Budget.CurrencyCode} left"
+                : $"{b.PercentUsed:0}% used • {Math.Abs(diff):N2} {b.Budget.CurrencyCode} over";
+
+            return new
+            {
+                BudgetId = b.Budget.Id,
+                CategoryName = b.Budget.Category?.Name ?? "",
+                Status = status,
+                StatusBrush = new SolidColorBrush(statusColor),
+                BadgeBgBrush = new SolidColorBrush(badgeBg),
+                CardBorderBrush = new SolidColorBrush(cardBorder),
+                SpentLimitText = $"{b.SpentInBudgetCurrency:N0} / {b.Budget.LimitAmount:N0} {b.Budget.CurrencyCode}",
+                PercentClamped = Math.Clamp(b.PercentUsed, 0, 100),
+                SubText = subText,
+                SubBrush = new SolidColorBrush(b.IsExceeded || b.IsWarning ? statusColor : p.TextSecondary)
+            };
         }).ToList();
+
+        LblEmpty.IsVisible = _rows.Count == 0;
     }
 
     private async void BtnPrev_Click(object? sender, RoutedEventArgs e) { _selectedMonth = _selectedMonth.AddMonths(-1); await LoadDataAsync(); }
@@ -82,13 +103,11 @@ public partial class BudgetsView : UserControl, IAsyncLoadable
         await LoadDataAsync();
     }
 
-    private async void BtnDelete_Click(object? sender, RoutedEventArgs e)
+    private async void BtnDeleteCard_Click(object? sender, RoutedEventArgs e)
     {
-        var idx = GridBudgets.SelectedIndex;
-        if (idx < 0 || idx >= _rows.Count) return;
-
+        if (sender is not Button { Tag: int id }) return;
         await using var db = AppDbContext.Create();
-        var entity = await db.Budgets.FindAsync(_rows[idx].Budget.Id);
+        var entity = await db.Budgets.FindAsync(id);
         if (entity is not null)
         {
             db.Budgets.Remove(entity);
