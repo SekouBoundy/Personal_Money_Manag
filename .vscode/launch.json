@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch PersonalMoneyManager",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/PersonalMoneyManager/bin/Debug/net10.0/PersonalMoneyManager.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/PersonalMoneyManager",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    }
+  ]
+}

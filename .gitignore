@@ -1,0 +1,12 @@
+# Build artifacts
+bin/
+obj/
+.avalonia-build-tasks/
+
+# OS & Editor
+.DS_Store
+*.user
+*.suo
+
+# Local tool caches
+.local/
