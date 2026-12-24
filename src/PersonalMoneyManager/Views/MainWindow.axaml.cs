@@ -73,22 +73,24 @@ public partial class MainWindow : Window
         LblCompanySub.Text = $"{company.BusinessType} Preset • {company.BaseCurrency}";
 
         BtnNavInvoices.IsVisible = cfg.ShowInvoicesAR || cfg.ShowVendorBillsAP;
-        AiPanel.IsVisible = cfg.ShowAiAdvisor && !_isAiCollapsed;
-        BtnToggleAiPanel.IsVisible = cfg.ShowAiAdvisor;
+        AiPanel.IsVisible = cfg.ShowAiAdvisor;
     }
 
     private void BtnToggleSidebar_Click(object? sender, RoutedEventArgs e)
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
-        LeftSidebar.IsVisible = !_isSidebarCollapsed;
-        BtnToggleSidebar.Content = _isSidebarCollapsed ? "◧ Show Menu" : "◧ Hide Menu";
+        LeftSidebar.Classes.Set("collapsed", _isSidebarCollapsed);
+        LeftSidebar.Width = _isSidebarCollapsed ? 66 : 225;
+        BtnToggleSidebar.Content = _isSidebarCollapsed ? "›" : "‹";
+        ToolTip.SetTip(BtnToggleSidebar, _isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar");
     }
 
     private void BtnToggleAiPanel_Click(object? sender, RoutedEventArgs e)
     {
         _isAiCollapsed = !_isAiCollapsed;
-        AiPanel.IsVisible = !_isAiCollapsed && AppServices.Workspace.Config.ShowAiAdvisor;
-        BtnToggleAiPanel.Content = _isAiCollapsed ? "◨ Show AI Advisor" : "◨ Hide AI Advisor";
+        AiExpandedContent.IsVisible = !_isAiCollapsed;
+        AiCollapsedRail.IsVisible = _isAiCollapsed;
+        AiPanel.Width = _isAiCollapsed ? 60 : 295;
     }
 
     private void NavButton_Click(object? sender, RoutedEventArgs e)
