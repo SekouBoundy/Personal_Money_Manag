@@ -10,8 +10,8 @@ namespace PersonalMoneyManager.Data;
 public static class DatabaseInitializer
 {
     /// <summary>
-    /// Creates the SQLite database on first launch and seeds currencies, categories,
-    /// settings, and realistic demo/mock data for presentation when no accounts exist yet.
+    /// Creates the SQLite database on first launch and seeds Business Money Manager
+    /// company profile, adaptive workspace config, Chart of Accounts, invoices, and mock data.
     /// </summary>
     public static async Task InitializeAsync()
     {
@@ -32,24 +32,20 @@ public static class DatabaseInitializer
         {
             var defaults = new List<Category>
             {
-                // Income
-                new() { Name = "Salary", Type = "Income", ColorHex = "#059669", IsDefault = true },
-                new() { Name = "Freelance", Type = "Income", ColorHex = "#4F46E5", IsDefault = true },
-                new() { Name = "Gift", Type = "Income", ColorHex = "#8B5CF6", IsDefault = true },
-                new() { Name = "Investment", Type = "Income", ColorHex = "#0EA5E9", IsDefault = true },
-                new() { Name = "Other Income", Type = "Income", ColorHex = "#14B8A6", IsDefault = true },
+                // Revenue (Chart of Accounts)
+                new() { Name = "Client Retainers", Type = "Income", ColorHex = "#059669", IsDefault = true },
+                new() { Name = "Project Fees", Type = "Income", ColorHex = "#4F46E5", IsDefault = true },
+                new() { Name = "Consulting", Type = "Income", ColorHex = "#0EA5E9", IsDefault = true },
+                new() { Name = "Product Sales", Type = "Income", ColorHex = "#14B8A6", IsDefault = true },
 
-                // Expense
-                new() { Name = "Rent & Housing", Type = "Expense", ColorHex = "#4F46E5", IsDefault = true },
-                new() { Name = "Food & Dining", Type = "Expense", ColorHex = "#059669", IsDefault = true },
-                new() { Name = "Transport", Type = "Expense", ColorHex = "#D97706", IsDefault = true },
-                new() { Name = "Utilities", Type = "Expense", ColorHex = "#E11D48", IsDefault = true },
-                new() { Name = "Entertainment", Type = "Expense", ColorHex = "#0EA5E9", IsDefault = true },
-                new() { Name = "Health", Type = "Expense", ColorHex = "#EC4899", IsDefault = true },
-                new() { Name = "Shopping", Type = "Expense", ColorHex = "#6366F1", IsDefault = true },
-                new() { Name = "Education", Type = "Expense", ColorHex = "#22C55E", IsDefault = true },
-                new() { Name = "Subscriptions", Type = "Expense", ColorHex = "#64748B", IsDefault = true },
-                new() { Name = "Other Expense", Type = "Expense", ColorHex = "#94A3B8", IsDefault = true }
+                // OPEX / COGS (Chart of Accounts)
+                new() { Name = "Payroll", Type = "Expense", ColorHex = "#4F46E5", IsDefault = true },
+                new() { Name = "Subcontractors", Type = "Expense", ColorHex = "#E11D48", IsDefault = true },
+                new() { Name = "SaaS & Hosting", Type = "Expense", ColorHex = "#0EA5E9", IsDefault = true },
+                new() { Name = "Office & Rent", Type = "Expense", ColorHex = "#D97706", IsDefault = true },
+                new() { Name = "Marketing", Type = "Expense", ColorHex = "#8B5CF6", IsDefault = true },
+                new() { Name = "Supplies & COGS", Type = "Expense", ColorHex = "#059669", IsDefault = true },
+                new() { Name = "Taxes & Fees", Type = "Expense", ColorHex = "#64748B", IsDefault = true }
             };
             db.Categories.AddRange(defaults);
             await db.SaveChangesAsync();
@@ -60,20 +56,46 @@ public static class DatabaseInitializer
         await EnsureSettingAsync(db, "LockEnabled", "false");
         await db.SaveChangesAsync();
 
+        if (!await db.CompanyProfiles.AnyAsync())
+        {
+            var company = new CompanyProfile
+            {
+                Name = "Acme Studio",
+                BusinessType = "Agency",
+                BaseCurrency = "USD",
+                DefaultTaxRate = 20m,
+                Email = "founder@acmedesign.co",
+                IsOnboarded = true
+            };
+            db.CompanyProfiles.Add(company);
+            await db.SaveChangesAsync();
+
+            db.WorkspaceConfigs.Add(new WorkspaceConfig
+            {
+                CompanyId = company.Id,
+                ShowInvoicesAR = true,
+                ShowVendorBillsAP = true,
+                ShowInventoryCogs = false,
+                ShowAiAdvisor = true,
+                ShowTaxVatCard = true,
+                ShowOverdueAlertsCard = true
+            });
+            await db.SaveChangesAsync();
+        }
+
         if (!await db.Accounts.AnyAsync())
         {
-            await SeedMockPresentationDataAsync(db);
+            await SeedMockBusinessDataAsync(db);
         }
     }
 
-    private static async Task SeedMockPresentationDataAsync(AppDbContext db)
+    private static async Task SeedMockBusinessDataAsync(AppDbContext db)
     {
-        var checking = new Account { Name = "Main Checking", Type = "Bank", CurrencyCode = "USD", InitialBalance = 5000m, ColorHex = "#4F46E5" };
-        var cash = new Account { Name = "Cash Wallet", Type = "Cash", CurrencyCode = "USD", InitialBalance = 620.50m, ColorHex = "#059669" };
-        var trCard = new Account { Name = "TR Bank Card", Type = "Card", CurrencyCode = "TRY", InitialBalance = 43450m, ColorHex = "#D97706" };
-        var savings = new Account { Name = "Emergency Savings", Type = "Savings", CurrencyCode = "USD", InitialBalance = 4050m, ColorHex = "#059669" };
+        var operating = new Account { Name = "Main Operating Checking", Type = "Bank", CurrencyCode = "USD", InitialBalance = 23170m, ColorHex = "#4F46E5" };
+        var payroll = new Account { Name = "Corporate Payroll & Tax", Type = "Bank", CurrencyCode = "USD", InitialBalance = 11200m, ColorHex = "#059669" };
+        var reserve = new Account { Name = "Business Reserve", Type = "Savings", CurrencyCode = "USD", InitialBalance = 4600m, ColorHex = "#0EA5E9" };
 
-        db.Accounts.AddRange(checking, cash, trCard, savings);
+        db.Accounts.AddRange(operating, payroll, reserve);
         await db.SaveChangesAsync();
 
         var cats = await db.Categories.ToListAsync();
@@ -84,58 +106,62 @@ public static class DatabaseInitializer
 
         var txs = new List<Transaction>
         {
-            // Current month transactions
-            new() { Type = "Income", Amount = 4200m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Salary"), Date = monthStart.AddDays(1), Description = "Monthly payroll deposit" },
-            new() { Type = "Income", Amount = 1200m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Freelance"), Date = monthStart.AddDays(7), Description = "UI design consulting milestone" },
-            new() { Type = "Expense", Amount = 1100m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Rent & Housing"), Date = monthStart.AddDays(2), Description = "Monthly apartment rent" },
-            new() { Type = "Expense", Amount = 1450m, CurrencyCode = "TRY", ExchangeRateSnapshot = 0.028571m, AccountId = trCard.Id, CategoryId = CatId("Food & Dining"), Date = monthStart.AddDays(4), Description = "Weekly groceries & cafe" },
-            new() { Type = "Expense", Amount = 302.57m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Food & Dining"), Date = monthStart.AddDays(9), Description = "Dining out & coffee" },
-            new() { Type = "Expense", Amount = 405m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Transport"), Date = monthStart.AddDays(5), Description = "Commute pass & fuel" },
-            new() { Type = "Expense", Amount = 348m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Utilities"), Date = monthStart.AddDays(6), Description = "Electricity, water & fiber internet" },
-            new() { Type = "Expense", Amount = 224m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Entertainment"), Date = monthStart.AddDays(8), Description = "Cinema, streaming & games" },
-            new() { Type = "Transfer", Amount = 500m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, ToAccountId = savings.Id, Date = monthStart.AddDays(3), Description = "Monthly emergency fund transfer" }
+            // Current month Business Revenue & OPEX
+            new() { Type = "Income", Amount = 12400m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Client Retainers"), Date = monthStart.AddDays(1), Description = "Monthly agency retainers (3 clients)" },
+            new() { Type = "Income", Amount = 6000m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Project Fees"), Date = monthStart.AddDays(8), Description = "Brand & UI redesign milestone" },
+            new() { Type = "Expense", Amount = 4800m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Payroll"), Date = monthStart.AddDays(2), Description = "Team payroll run" },
+            new() { Type = "Expense", Amount = 2150m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Subcontractors"), Date = monthStart.AddDays(5), Description = "Frontend & QA contractors" },
+            new() { Type = "Expense", Amount = 1120m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Office & Rent"), Date = monthStart.AddDays(3), Description = "Studio office lease" },
+            new() { Type = "Expense", Amount = 650m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("SaaS & Hosting"), Date = monthStart.AddDays(6), Description = "CloudHost, Figma & GitHub seats" },
+            new() { Type = "Expense", Amount = 400m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Marketing"), Date = monthStart.AddDays(9), Description = "LinkedIn & portfolio ads" }
         };
 
-        // Previous 5 months for 6-Month Cashflow bar chart
-        decimal[] pastIncomes = { 4700m, 5100m, 4400m, 5250m, 4950m };
-        decimal[] pastExpenses = { 3250m, 3550m, 3980m, 3020m, 3180m };
+        // Previous 5 months for 6-Month Revenue vs OPEX chart
+        decimal[] pastRev = { 15800m, 16600m, 15200m, 17500m, 16900m };
+        decimal[] pastOpex = { 11400m, 12100m, 12500m, 11200m, 13400m };
         for (int i = 1; i <= 5; i++)
         {
             var m = monthStart.AddMonths(-i);
             var idx = 5 - i;
-            txs.Add(new Transaction { Type = "Income", Amount = pastIncomes[idx], CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Salary"), Date = m.AddDays(1), Description = $"Monthly salary ({m:MMM yyyy})" });
-            txs.Add(new Transaction { Type = "Expense", Amount = 1100m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Rent & Housing"), Date = m.AddDays(2), Description = $"Apartment rent ({m:MMM yyyy})" });
-            txs.Add(new Transaction { Type = "Expense", Amount = pastExpenses[idx] - 1100m, CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = checking.Id, CategoryId = CatId("Food & Dining"), Date = m.AddDays(10), Description = $"Living & dining expenses ({m:MMM yyyy})" });
+            txs.Add(new Transaction { Type = "Income", Amount = pastRev[idx], CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Client Retainers"), Date = m.AddDays(1), Description = $"Monthly revenue ({m:MMM yyyy})" });
+            txs.Add(new Transaction { Type = "Expense", Amount = pastOpex[idx], CurrencyCode = "USD", ExchangeRateSnapshot = 1.0m, AccountId = operating.Id, CategoryId = CatId("Payroll"), Date = m.AddDays(5), Description = $"Operating expenses ({m:MMM yyyy})" });
         }
 
         db.Transactions.AddRange(txs);
 
-        // Budgets for current month (OK, WARNING, EXCEEDED)
-        db.Budgets.AddRange(
-            new Budget { CategoryId = CatId("Rent & Housing"), Year = today.Year, Month = today.Month, LimitAmount = 1400m, CurrencyCode = "USD", AlertThresholdPercent = 80 },
-            new Budget { CategoryId = CatId("Food & Dining"), Year = today.Year, Month = today.Month, LimitAmount = 400m, CurrencyCode = "USD", AlertThresholdPercent = 80 },
-            new Budget { CategoryId = CatId("Entertainment"), Year = today.Year, Month = today.Month, LimitAmount = 200m, CurrencyCode = "USD", AlertThresholdPercent = 80 }
+        // Invoices & Payables (A/R & A/P)
+        db.Invoices.AddRange(
+            new Invoice { InvoiceNumber = "INV-1042", Direction = "Receivable", PartyName = "Northwind Retail Co.", Amount = 2100m, CurrencyCode = "USD", DueDate = today.AddDays(-9), Status = "Overdue" },
+            new Invoice { InvoiceNumber = "INV-1045", Direction = "Receivable", PartyName = "Horizon Labs Inc.", Amount = 1100m, CurrencyCode = "USD", DueDate = today.AddDays(-3), Status = "Overdue" },
+            new Invoice { InvoiceNumber = "INV-1048", Direction = "Receivable", PartyName = "Apex Media Group", Amount = 3200m, CurrencyCode = "USD", DueDate = today.AddDays(4), Status = "Pending" },
+            new Invoice { InvoiceNumber = "BILL-309", Direction = "Payable", PartyName = "CloudHost Infrastructure", Amount = 1850m, CurrencyCode = "USD", DueDate = today.AddDays(6), Status = "Due Soon" }
         );
 
-        // Recurring Rules
+        // Project Budgets
+        db.Budgets.AddRange(
+            new Budget { CategoryId = CatId("Payroll"), Year = today.Year, Month = today.Month, LimitAmount = 6000m, CurrencyCode = "USD", AlertThresholdPercent = 80 },
+            new Budget { CategoryId = CatId("Subcontractors"), Year = today.Year, Month = today.Month, LimitAmount = 2500m, CurrencyCode = "USD", AlertThresholdPercent = 80 },
+            new Budget { CategoryId = CatId("SaaS & Hosting"), Year = today.Year, Month = today.Month, LimitAmount = 500m, CurrencyCode = "USD", AlertThresholdPercent = 80 }
+        );
+
+        // Recurring Retainers & Fixed Bills
         var nextMonth = monthStart.AddMonths(1);
         db.RecurringTransactions.AddRange(
-            new RecurringTransaction { Title = "Monthly Payroll Deposit", Type = "Income", Amount = 4200m, CurrencyCode = "USD", AccountId = checking.Id, CategoryId = CatId("Salary"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true },
-            new RecurringTransaction { Title = "Apartment Rent", Type = "Expense", Amount = 1100m, CurrencyCode = "USD", AccountId = checking.Id, CategoryId = CatId("Rent & Housing"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true },
-            new RecurringTransaction { Title = "Fiber Internet", Type = "Expense", Amount = 550m, CurrencyCode = "TRY", AccountId = trCard.Id, CategoryId = CatId("Utilities"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true },
-            new RecurringTransaction { Title = "Cloud Storage Annual Plan", Type = "Expense", Amount = 99m, CurrencyCode = "USD", AccountId = checking.Id, CategoryId = CatId("Subscriptions"), Frequency = "Yearly", StartDate = monthStart, NextDueDate = monthStart.AddYears(1), IsActive = false }
+            new RecurringTransaction { Title = "Apex Media Retainer", Type = "Income", Amount = 4500m, CurrencyCode = "USD", AccountId = operating.Id, CategoryId = CatId("Client Retainers"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true },
+            new RecurringTransaction { Title = "Team Payroll Run", Type = "Expense", Amount = 4800m, CurrencyCode = "USD", AccountId = payroll.Id, CategoryId = CatId("Payroll"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true },
+            new RecurringTransaction { Title = "Studio Office Lease", Type = "Expense", Amount = 1120m, CurrencyCode = "USD", AccountId = operating.Id, CategoryId = CatId("Office & Rent"), Frequency = "Monthly", StartDate = monthStart, NextDueDate = nextMonth, IsActive = true }
         );
 
-        // Savings Goals
-        db.SavingsGoals.AddRange(
-            new SavingsGoal { Name = "Emergency Fund", TargetAmount = 6000m, CurrentAmount = 4550m, CurrencyCode = "USD", IsCompleted = false },
-            new SavingsGoal { Name = "New Laptop", TargetAmount = 1500m, CurrentAmount = 900m, CurrencyCode = "USD", IsCompleted = false }
-        );
-
-        // Debts
-        db.Debts.AddRange(
-            new Debt { PersonName = "Alex M.", Direction = "OwedToMe", TotalAmount = 400m, PaidAmount = 0m, CurrencyCode = "USD", DueDate = today.AddDays(22) },
-            new Debt { PersonName = "Credit Card Installment", Direction = "OwedByMe", TotalAmount = 250m, PaidAmount = 0m, CurrencyCode = "USD", DueDate = today.AddDays(4) }
+        // Initial AI Advisor Conversation
+        db.AiChatMessages.AddRange(
+            new AiChatMessage { Role = "user", Content = "Why did our profit margin dip last month compared to the previous month?" },
+            new AiChatMessage
+            {
+                Role = "assistant",
+                Content = "Based on your live ledger:\n• Operating expenses rose to $13,400 last month.\n• 2 client invoices totaling $3,200 (Northwind & Horizon) are still unpaid.\n\nCollecting those 2 overdue invoices will restore your margin above 50%.",
+                ActionTarget = "Invoices",
+                ActionLabel = "Open Overdue Invoices →"
+            }
         );
 
         await db.SaveChangesAsync();

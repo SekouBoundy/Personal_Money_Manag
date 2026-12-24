@@ -7,11 +7,6 @@ namespace PersonalMoneyManager.Data;
 
 public class AppDbContext : DbContext
 {
-    public static string DatabasePath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "PersonalMoneyManager",
-        "personal_money_manager.db");
-
     public DbSet<Currency> Currencies => Set<Currency>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Category> Categories => Set<Category>();
@@ -22,13 +17,25 @@ public class AppDbContext : DbContext
     public DbSet<Debt> Debts => Set<Debt>();
     public DbSet<Setting> Settings => Set<Setting>();
 
-    public static AppDbContext Create()
+    // Business Money Manager entities
+    public DbSet<CompanyProfile> CompanyProfiles => Set<CompanyProfile>();
+    public DbSet<WorkspaceConfig> WorkspaceConfigs => Set<WorkspaceConfig>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<AiChatMessage> AiChatMessages => Set<AiChatMessage>();
+
+    public static string DatabasePath
     {
-        var dir = Path.GetDirectoryName(DatabasePath);
-        if (!string.IsNullOrEmpty(dir))
-            Directory.CreateDirectory(dir);
-        return new AppDbContext();
+        get
+        {
+            var folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BizFlowMoneyManager");
+            Directory.CreateDirectory(folder);
+            return Path.Combine(folder, "bizflow_money_manager.db");
+        }
     }
+
+    public static AppDbContext Create() => new();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -40,107 +47,25 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Currency>().HasKey(c => c.Code);
+        modelBuilder.Entity<Setting>().HasKey(s => s.Key);
 
-        modelBuilder.Entity<Currency>(e =>
-        {
-            e.HasKey(c => c.Code);
-            e.Property(c => c.Code).HasMaxLength(10);
-            e.Property(c => c.RateToBase).HasConversion<double>();
-        });
+        modelBuilder.Entity<Transaction>()
+            .HasOne(t => t.Account)
+            .WithMany()
+            .HasForeignKey(t => t.AccountId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Setting>(e =>
-        {
-            e.HasKey(s => s.Key);
-        });
+        modelBuilder.Entity<Transaction>()
+            .HasOne(t => t.ToAccount)
+            .WithMany()
+            .HasForeignKey(t => t.ToAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<Account>(e =>
-        {
-            e.Property(a => a.InitialBalance).HasConversion<double>();
-            e.HasOne(a => a.Currency)
-                .WithMany()
-                .HasForeignKey(a => a.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<Transaction>(e =>
-        {
-            e.Property(t => t.Amount).HasConversion<double>();
-            e.Property(t => t.ExchangeRateSnapshot).HasConversion<double>();
-
-            e.HasOne(t => t.Account)
-                .WithMany(a => a.Transactions)
-                .HasForeignKey(t => t.AccountId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            e.HasOne(t => t.ToAccount)
-                .WithMany()
-                .HasForeignKey(t => t.ToAccountId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            e.HasOne(t => t.Category)
-                .WithMany(c => c.Transactions)
-                .HasForeignKey(t => t.CategoryId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            e.HasOne(t => t.Currency)
-                .WithMany()
-                .HasForeignKey(t => t.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            e.HasIndex(t => t.Date);
-            e.HasIndex(t => t.Type);
-        });
-
-        modelBuilder.Entity<Budget>(e =>
-        {
-            e.Property(b => b.LimitAmount).HasConversion<double>();
-            e.HasOne(b => b.Category)
-                .WithMany(c => c.Budgets)
-                .HasForeignKey(b => b.CategoryId)
-                .OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(b => b.Currency)
-                .WithMany()
-                .HasForeignKey(b => b.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(b => new { b.CategoryId, b.Year, b.Month }).IsUnique();
-        });
-
-        modelBuilder.Entity<RecurringTransaction>(e =>
-        {
-            e.Property(r => r.Amount).HasConversion<double>();
-            e.HasOne(r => r.Account)
-                .WithMany()
-                .HasForeignKey(r => r.AccountId)
-                .OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(r => r.Category)
-                .WithMany()
-                .HasForeignKey(r => r.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(r => r.Currency)
-                .WithMany()
-                .HasForeignKey(r => r.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<SavingsGoal>(e =>
-        {
-            e.Property(g => g.TargetAmount).HasConversion<double>();
-            e.Property(g => g.CurrentAmount).HasConversion<double>();
-            e.HasOne(g => g.Currency)
-                .WithMany()
-                .HasForeignKey(g => g.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<Debt>(e =>
-        {
-            e.Property(d => d.TotalAmount).HasConversion<double>();
-            e.Property(d => d.PaidAmount).HasConversion<double>();
-            e.HasOne(d => d.Currency)
-                .WithMany()
-                .HasForeignKey(d => d.CurrencyCode)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        modelBuilder.Entity<Transaction>()
+            .HasOne(t => t.Category)
+            .WithMany()
+            .HasForeignKey(t => t.CategoryId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
