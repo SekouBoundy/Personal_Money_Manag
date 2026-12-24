@@ -51,7 +51,7 @@ public partial class DashboardView : UserControl, IAsyncLoadable
         var margin = summary.MonthlyIncome > 0
             ? (double)(summary.MonthlyNet / summary.MonthlyIncome) * 100.0
             : 0;
-        LblMarginBadge.Text = $"{margin:0.1}% Margin";
+        LblMarginBadge.Text = $"{margin:0.0}%";
         LblMarginBadge.Foreground = new SolidColorBrush(margin >= 0 ? p.Income : p.Expense);
 
         var accounts = await AppServices.Finance.GetAccountsWithBalancesAsync();

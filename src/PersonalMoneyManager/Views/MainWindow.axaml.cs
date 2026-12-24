@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, UserControl> _pages;
     private readonly Dictionary<string, Button> _navButtons;
     private string _activeKey = "Dashboard";
+    private bool _isSidebarCollapsed;
+    private bool _isAiCollapsed;
 
     public MainWindow()
     {
@@ -71,7 +73,22 @@ public partial class MainWindow : Window
         LblCompanySub.Text = $"{company.BusinessType} Preset • {company.BaseCurrency}";
 
         BtnNavInvoices.IsVisible = cfg.ShowInvoicesAR || cfg.ShowVendorBillsAP;
-        AiPanel.IsVisible = cfg.ShowAiAdvisor;
+        AiPanel.IsVisible = cfg.ShowAiAdvisor && !_isAiCollapsed;
+        BtnToggleAiPanel.IsVisible = cfg.ShowAiAdvisor;
+    }
+
+    private void BtnToggleSidebar_Click(object? sender, RoutedEventArgs e)
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+        LeftSidebar.IsVisible = !_isSidebarCollapsed;
+        BtnToggleSidebar.Content = _isSidebarCollapsed ? "◧ Show Menu" : "◧ Hide Menu";
+    }
+
+    private void BtnToggleAiPanel_Click(object? sender, RoutedEventArgs e)
+    {
+        _isAiCollapsed = !_isAiCollapsed;
+        AiPanel.IsVisible = !_isAiCollapsed && AppServices.Workspace.Config.ShowAiAdvisor;
+        BtnToggleAiPanel.Content = _isAiCollapsed ? "◨ Show AI Advisor" : "◨ Hide AI Advisor";
     }
 
     private void NavButton_Click(object? sender, RoutedEventArgs e)

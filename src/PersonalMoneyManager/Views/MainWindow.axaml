@@ -5,9 +5,11 @@
         Width="1440" Height="900"
         MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen">
-  <Grid ColumnDefinitions="235,*,Auto">
+  <Grid ColumnDefinitions="Auto,*,Auto">
     <!-- Left Sidebar -->
-    <Border Grid.Column="0"
+    <Border x:Name="LeftSidebar"
+            Grid.Column="0"
+            Width="220"
             Background="{DynamicResource SidebarBgBrush}"
             BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="0,0,1,0"
@@ -122,13 +124,31 @@
       </DockPanel>
     </Border>
 
-    <!-- Main Content -->
-    <ContentControl x:Name="ContentHost" Grid.Column="1" Margin="24,20"/>
+    <!-- Main Content with Collapse Toggles -->
+    <DockPanel Grid.Column="1" Margin="18,14">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <Button x:Name="BtnToggleSidebar"
+                DockPanel.Dock="Left"
+                Content="◧ Hide Menu"
+                Classes="secondary"
+                Padding="10,5"
+                FontSize="11.5"
+                Click="BtnToggleSidebar_Click"/>
+        <Button x:Name="BtnToggleAiPanel"
+                HorizontalAlignment="Right"
+                Content="◨ Hide AI Advisor"
+                Classes="secondary"
+                Padding="10,5"
+                FontSize="11.5"
+                Click="BtnToggleAiPanel_Click"/>
+      </DockPanel>
+      <ContentControl x:Name="ContentHost"/>
+    </DockPanel>
 
     <!-- Right Docked Dark AI Financial Advisor Panel -->
     <Border x:Name="AiPanel"
             Grid.Column="2"
-            Width="315"
+            Width="290"
             Background="#0F172A"
             BorderBrush="#1E293B"
             BorderThickness="1,0,0,0"

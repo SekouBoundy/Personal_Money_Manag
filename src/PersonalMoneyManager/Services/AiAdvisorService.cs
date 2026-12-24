@@ -126,7 +126,7 @@ public class AiAdvisorService
         return (
             $"Based on your live {AppServices.Workspace.Company.Name} database:\n" +
             $"• Monthly Revenue: {sym}{summary.MonthlyIncome:N2} | OPEX: {sym}{summary.MonthlyExpense:N2}\n" +
-            $"• Net Profit: {sym}{summary.MonthlyNet:N2} ({margin:0.1}% margin)\n" +
+            $"• Net Profit: {sym}{summary.MonthlyNet:N2} ({margin:0.0}% margin)\n" +
             $"• {overdueInvoices.Count} overdue client invoice(s) totaling {sym}{overdueTotal:N2}.\n\n" +
             $"Collecting those overdue invoices would boost your cash position to {sym}{(summary.TotalBalance + overdueTotal):N2}.",
             overdueInvoices.Count > 0 ? "Invoices" : null,
