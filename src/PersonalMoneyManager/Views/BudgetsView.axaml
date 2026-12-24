@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.BudgetsView">
+  <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="0,0,0,14">
+      <DockPanel>
+        <TextBlock Text="Monthly Budgets" Classes="title" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="&lt;" Classes="secondary" Click="BtnPrev_Click"/>
+          <TextBlock x:Name="LblMonth" Text="December 2026" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="130" TextAlignment="Center"/>
+          <Button Content="&gt;" Classes="secondary" Click="BtnNext_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Set Category Budget" Classes="section"/>
+          <WrapPanel Orientation="Horizontal">
+            <ComboBox x:Name="CmbCategory" Width="180" DisplayMemberBinding="{Binding Name}"/>
+            <TextBox x:Name="TxtLimit" Width="120" Watermark="Monthly limit"/>
+            <ComboBox x:Name="CmbCurrency" Width="150" DisplayMemberBinding="{Binding DisplayLabel}"/>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="Alert %:" VerticalAlignment="Center" Classes="muted"/>
+              <NumericUpDown x:Name="NumThreshold" Value="80" Minimum="10" Maximum="100" Width="110"/>
+            </StackPanel>
+            <Button Content="Save Budget" Classes="primary" Click="BtnSave_Click"/>
+            <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
+          </WrapPanel>
+          <TextBlock x:Name="LblStatus" Classes="status"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card">
+      <DataGrid x:Name="GridBudgets" AutoGenerateColumns="True"/>
+    </Border>
+  </DockPanel>
+</UserControl>

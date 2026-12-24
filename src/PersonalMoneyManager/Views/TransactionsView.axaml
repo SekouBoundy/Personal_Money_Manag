@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PersonalMoneyManager.Views.TransactionsView">
+  <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+      <TextBlock Text="Transactions" Classes="title"/>
+
+      <!-- Add Transaction Card -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="New Transaction" Classes="section"/>
+          <WrapPanel Orientation="Horizontal">
+            <ComboBox x:Name="CmbType" Width="120" SelectedIndex="0" SelectionChanged="CmbType_SelectionChanged">
+              <ComboBoxItem Content="Expense"/>
+              <ComboBoxItem Content="Income"/>
+              <ComboBoxItem Content="Transfer"/>
+            </ComboBox>
+            <TextBox x:Name="TxtAmount" Width="110" Watermark="Amount"/>
+            <ComboBox x:Name="CmbCurrency" Width="150" DisplayMemberBinding="{Binding DisplayLabel}"/>
+            <ComboBox x:Name="CmbAccount" Width="160" DisplayMemberBinding="{Binding Name}"/>
+            <ComboBox x:Name="CmbCategory" Width="160" DisplayMemberBinding="{Binding Name}"/>
+            <ComboBox x:Name="CmbToAccount" Width="160" DisplayMemberBinding="{Binding Name}" IsVisible="False"/>
+            <DatePicker x:Name="DtpDate"/>
+          </WrapPanel>
+          <WrapPanel Orientation="Horizontal">
+            <TextBox x:Name="TxtDesc" Width="260" Watermark="Description"/>
+            <TextBox x:Name="TxtNotes" Width="240" Watermark="Notes (optional)"/>
+            <Button Content="Save Transaction" Classes="primary" Click="BtnSave_Click"/>
+            <Button Content="Delete Selected" Classes="danger" Click="BtnDelete_Click"/>
+          </WrapPanel>
+          <TextBlock x:Name="LblStatus" Classes="status"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Filter Bar -->
+      <Border Classes="card" Padding="12">
+        <WrapPanel Orientation="Horizontal">
+          <TextBlock Text="Filter:" VerticalAlignment="Center" Classes="muted"/>
+          <ComboBox x:Name="CmbFilter" Width="130" SelectedIndex="0" SelectionChanged="Filter_Changed">
+            <ComboBoxItem Content="All"/>
+            <ComboBoxItem Content="Expense"/>
+            <ComboBoxItem Content="Income"/>
+            <ComboBoxItem Content="Transfer"/>
+          </ComboBox>
+          <TextBox x:Name="TxtSearch" Width="260" Watermark="Search description or category..." TextChanged="TxtSearch_TextChanged"/>
+        </WrapPanel>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card">
+      <DataGrid x:Name="GridTx" AutoGenerateColumns="True"/>
+    </Border>
+  </DockPanel>
+</UserControl>
